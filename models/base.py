@@ -117,6 +117,27 @@ def count_torch_parameters(model: Any) -> int | None:
     return int(sum(p.numel() for p in params_fn()))
 
 
+def extract_vlm_prediction(
+    decoder: Any,
+    output_ids: Any,
+    prompt_len: int,
+    max_new_tokens: int,
+) -> PredictionResult:
+    """Slice newly generated tokens beyond the prompt and decode into a PredictionResult."""
+    new_tokens = output_ids[0, prompt_len:]
+    text = decoder.decode(
+        new_tokens,
+        skip_special_tokens=True,
+        clean_up_tokenization_spaces=False,
+    ).strip()
+    generated_tokens = int(new_tokens.numel())
+    return PredictionResult(
+        text=text,
+        generated_tokens=generated_tokens,
+        possibly_truncated=generated_tokens >= max_new_tokens,
+    )
+
+
 class BaseOCRModel(ABC):
     """Abstract base class implemented by all VLM and OCR model wrappers."""
 

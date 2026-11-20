@@ -10,6 +10,7 @@ from models.base import (
     BaseOCRModel,
     PredictionResult,
     count_torch_parameters,
+    extract_vlm_prediction,
 )
 
 
@@ -124,22 +125,17 @@ class Qwen25VLModel(BaseOCRModel):
                     do_sample=False,
                 )
             prompt_len = inputs["input_ids"].shape[-1]
-            new_tokens = output_ids[0, prompt_len:]
-            text = self._processor.decode(
-                new_tokens,
-                skip_special_tokens=True,
-                clean_up_tokenization_spaces=False,
-            ).strip()
-            generated_tokens = int(new_tokens.numel())
+            result = extract_vlm_prediction(
+                decoder=self._processor,
+                output_ids=output_ids,
+                prompt_len=prompt_len,
+                max_new_tokens=self.max_new_tokens,
+            )
         finally:
             # Drop GPU tensor references immediately so memory returns to the allocator.
             del inputs
 
-        return PredictionResult(
-            text=text,
-            generated_tokens=generated_tokens,
-            possibly_truncated=generated_tokens >= self.max_new_tokens,
-        )
+        return result
 
     def unload(self) -> None:
         self._model = None
