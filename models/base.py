@@ -117,6 +117,16 @@ def count_torch_parameters(model: Any) -> int | None:
     return int(sum(p.numel() for p in params_fn()))
 
 
+def select_torch_dtype(torch_mod: Any) -> tuple[Any, str]:
+    """Choose optimal precision supported by the current CUDA or CPU runtime."""
+    if not torch_mod.cuda.is_available():
+        return torch_mod.float32, "float32"
+    is_bf16 = getattr(torch_mod.cuda, "is_bf16_supported", lambda: False)
+    if callable(is_bf16) and is_bf16():
+        return torch_mod.bfloat16, "bfloat16"
+    return torch_mod.float16, "float16"
+
+
 def extract_vlm_prediction(
     decoder: Any,
     output_ids: Any,

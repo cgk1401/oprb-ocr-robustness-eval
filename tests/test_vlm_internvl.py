@@ -8,7 +8,8 @@ import unittest
 from contextlib import nullcontext
 from pathlib import Path
 
-from models.vlm_internvl import InternVLModel, _select_torch_dtype
+from models.base import select_torch_dtype
+from models.vlm_internvl import InternVLModel
 
 
 class _FakeFlatTensor:
@@ -132,7 +133,7 @@ class InternVLTests(unittest.TestCase):
             bfloat16="bf16",
             cuda=types.SimpleNamespace(is_available=lambda: True, is_bf16_supported=lambda: True),
         )
-        self.assertEqual(_select_torch_dtype(torch_bf16), ("bf16", "bfloat16"))
+        self.assertEqual(select_torch_dtype(torch_bf16), ("bf16", "bfloat16"))
 
         torch_fp16 = types.SimpleNamespace(
             float32="fp32",
@@ -140,7 +141,7 @@ class InternVLTests(unittest.TestCase):
             bfloat16="bf16",
             cuda=types.SimpleNamespace(is_available=lambda: True, is_bf16_supported=lambda: False),
         )
-        self.assertEqual(_select_torch_dtype(torch_fp16), ("fp16", "float16"))
+        self.assertEqual(select_torch_dtype(torch_fp16), ("fp16", "float16"))
 
     def test_predict_and_unload(self) -> None:
         self._install_fake_deps()

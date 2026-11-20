@@ -11,17 +11,8 @@ from models.base import (
     PredictionResult,
     count_torch_parameters,
     extract_vlm_prediction,
+    select_torch_dtype,
 )
-
-
-def _select_torch_dtype(torch_mod: Any) -> tuple[Any, str]:
-    """Choose optimal precision supported by the current CUDA or CPU runtime."""
-    if not torch_mod.cuda.is_available():
-        return torch_mod.float32, "float32"
-    is_bf16 = getattr(torch_mod.cuda, "is_bf16_supported", lambda: False)
-    if callable(is_bf16) and is_bf16():
-        return torch_mod.bfloat16, "bfloat16"
-    return torch_mod.float16, "float16"
 
 
 class InternVLModel(BaseOCRModel):
@@ -57,7 +48,7 @@ class InternVLModel(BaseOCRModel):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
-        dtype, precision_label = _select_torch_dtype(torch)
+        dtype, precision_label = select_torch_dtype(torch)
         self._dtype = dtype
         self.precision = precision_label
 

@@ -9,6 +9,7 @@ from models.base import (
     extract_vlm_prediction,
     join_ocr_boxes,
     normalize_bbox,
+    select_torch_dtype,
     sort_boxes_reading_order,
 )
 
@@ -21,5 +22,6 @@ __all__ = [
     "extract_vlm_prediction",
     "join_ocr_boxes",
     "normalize_bbox",
+    "select_torch_dtype",
     "sort_boxes_reading_order",
 ]
