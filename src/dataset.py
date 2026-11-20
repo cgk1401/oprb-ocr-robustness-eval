@@ -178,13 +178,14 @@ def collect_test_pairs(
 
 
 def read_gt_tokens(gt_path: str | Path) -> list[str]:
-    """Read token column (field 0) from an OPRB 11-column tab-separated GT file."""
+    """Read token column (field 0) from an OPRB/DocBank 10-column tab-separated GT file."""
     tokens: list[str] = []
     with open(gt_path, "r", encoding="utf-8-sig", errors="replace") as handle:
         for line in handle:
             fields = line.rstrip("\r\n").split("\t")
-            # OPRB/DocBank rows contain: token, 8 bbox coords, font, category (>= 11 fields).
-            if len(fields) >= 11 and fields[0].strip():
+            # Actual OPRB/DocBank rows contain 10 fields:
+            # token, x0, y0, x1, y1, R, G, B, font, category (or >= 10 fields).
+            if len(fields) >= 10 and fields[0].strip():
                 tokens.append(fields[0].strip())
     return tokens
 

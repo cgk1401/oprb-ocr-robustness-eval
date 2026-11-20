@@ -69,10 +69,10 @@ class DatasetTests(unittest.TestCase):
                 for stem in stems:
                     (root / cat / "img" / f"{stem}.jpg").write_bytes(b"img")
                     gt_lines = [
-                        "Hello\t0\t0\t1\t1\t0\t0\t1\t1\tTimes\tparagraph",
-                        "world!\t1\t0\t2\t1\t1\t0\t2\t1\tTimes\tparagraph",
+                        "Hello\t233\t164\t248\t180\t0\t0\t0\tNimbusRomNo9L-Regu\tparagraph",
+                        "world!\t252\t164\t274\t180\t0\t0\t0\tNimbusRomNo9L-Regu\tparagraph",
                         "malformed_line_with_too_few_cols",
-                        "   \t0\t0\t1\t1\t0\t0\t1\t1\tTimes\tparagraph",
+                        "   \t0\t0\t1\t1\t0\t0\t0\tTimes\tparagraph",
                     ]
                     (root / cat / "gt" / f"{stem}.txt").write_text(
                         "\n".join(gt_lines), encoding="utf-8"
