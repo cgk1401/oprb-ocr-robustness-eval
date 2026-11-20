@@ -109,12 +109,17 @@ def join_ocr_boxes(
     return " ".join(box.text.strip() for box in ordered if box.text.strip())
 
 
-def count_torch_parameters(model: Any) -> int | None:
-    """Return total parameter count for a PyTorch model if `parameters()` is available."""
-    params_fn = getattr(model, "parameters", None)
-    if not callable(params_fn):
-        return None
-    return int(sum(p.numel() for p in params_fn()))
+def count_torch_parameters(*models: Any) -> int | None:
+    """Return total parameter count across one or more PyTorch models/submodels."""
+    total = 0
+    found = False
+    for model in models:
+        params_fn = getattr(model, "parameters", None)
+        if not callable(params_fn):
+            continue
+        total += sum(int(p.numel()) for p in params_fn())
+        found = True
+    return total if found else None
 
 
 def select_torch_dtype(torch_mod: Any) -> tuple[Any, str]:

@@ -25,11 +25,7 @@ def _count_doctr_parameters(predictor: Any) -> int | None:
 
     det_model = getattr(getattr(predictor, "det_predictor", None), "model", None)
     reco_model = getattr(getattr(predictor, "reco_predictor", None), "model", None)
-    det_count = count_torch_parameters(det_model)
-    reco_count = count_torch_parameters(reco_model)
-    if det_count is None and reco_count is None:
-        return None
-    return (det_count or 0) + (reco_count or 0)
+    return count_torch_parameters(det_model, reco_model)
 
 
 class DocTRModel(BaseOCRModel):
