@@ -1,3 +1,61 @@
+# Assignment materials & local notes (existing rules)
 LabOCR.pdf
 OPRB_Qwen2_5_VL_3B_Test_Evaluation.ipynb
 plans.md
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & packaging
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+
+# Marimo & Jupyter runtime caches
+__marimo__/
+.marimo/
+.ipynb_checkpoints/
+
+# Datasets, archives, & downloaded model weights (never commit large files)
+data/
+oprb_test/
+hf_cache/
+.huggingface/
+*.tar.gz
+*.zip
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+*.pdmodel
+*.pdiparams
+
+# Evaluation outputs (large per-image CSVs & run artifacts)
+results/
+
+# LaTeX intermediate build files (for report/)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
