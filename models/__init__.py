@@ -1,0 +1,23 @@
+"""Model wrappers and shared interfaces for VLM and OCR evaluation on OPRB."""
+
+from models.base import (
+    DEFAULT_OCR_PROMPT,
+    BaseOCRModel,
+    PredictionResult,
+    TextBox,
+    count_torch_parameters,
+    join_ocr_boxes,
+    normalize_bbox,
+    sort_boxes_reading_order,
+)
+
+__all__ = [
+    "BaseOCRModel",
+    "DEFAULT_OCR_PROMPT",
+    "PredictionResult",
+    "TextBox",
+    "count_torch_parameters",
+    "join_ocr_boxes",
+    "normalize_bbox",
+    "sort_boxes_reading_order",
+]
