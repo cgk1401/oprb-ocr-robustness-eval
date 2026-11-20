@@ -12,6 +12,13 @@ from src.dataset import (
     read_gt_tokens,
     read_gt_transcript,
 )
+from src.dataset_stats import (
+    collect_sample_records,
+    compute_dataset_stats,
+    run_dataset_stats,
+    save_dataset_stats,
+    summarize_numeric,
+)
 from src.metrics import bag_of_words_prf, clean_text, compute_metrics
 from src.runner import (
     EvaluationConfig,
@@ -29,7 +36,9 @@ __all__ = [
     "aggregate_by_group",
     "bag_of_words_prf",
     "clean_text",
+    "collect_sample_records",
     "collect_test_pairs",
+    "compute_dataset_stats",
     "compute_metrics",
     "compute_overall_summary",
     "download_test_category",
@@ -40,4 +49,7 @@ __all__ = [
     "parse_occlusion_metadata",
     "read_gt_tokens",
     "read_gt_transcript",
+    "run_dataset_stats",
+    "save_dataset_stats",
+    "summarize_numeric",
 ]
