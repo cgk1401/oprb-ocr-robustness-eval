@@ -124,12 +124,18 @@ def download_test_split(
 def parse_occlusion_metadata(stem: str) -> dict[str, str]:
     """Parse occlusion type and density from an OPRB filename stem.
 
-    OPRB filename convention: `OcclusionType__density__batchID...`
+    OPRB filename convention:
+    - With density: `<OcclusionType>__<density>__<batchID...>` (e.g. `Black_Ink__0p5pct__1.tar_...`)
+    - Without density: `<OcclusionType>__<batchID...>` (e.g. `Sim__11.tar_...`, `Through_Stamp__110.tar_...`)
     """
     parts = stem.split("__", 2)
+    occlusion_type = parts[0] if parts and parts[0] else "unknown"
+    # Sim and Through_Stamp filenames omit density, so parts[1] can be a `.tar_...` archive ID
+    # when the paper title itself contains `__`.
+    has_density = len(parts) >= 3 and bool(parts[1]) and "." not in parts[1]
     return {
-        "occlusion_type": parts[0] if parts and parts[0] else "unknown",
-        "occlusion_density": parts[1] if len(parts) > 1 and parts[1] else "unknown",
+        "occlusion_type": occlusion_type,
+        "occlusion_density": parts[1] if has_density else "unknown",
     }
 
 

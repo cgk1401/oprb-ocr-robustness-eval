@@ -199,6 +199,32 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(grouped[0]["n"], 1)
             self.assertEqual(grouped[0]["truncated"], 1)
 
+    def test_load_existing_results_handles_large_gt_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "per_image_results.csv"
+            huge_gt = "word " * 40000  # > 131,072 default csv field limit
+            with csv_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(
+                    handle,
+                    fieldnames=["category", "sample_id", "status", "ground_truth"],
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {
+                        "category": "nontext",
+                        "sample_id": "Sim__11.tar_large_doc",
+                        "status": "ok",
+                        "ground_truth": huge_gt,
+                    }
+                )
+
+            kept, done = load_existing_results(
+                csv_path,
+                valid_keys={("nontext", "Sim__11.tar_large_doc")},
+            )
+            self.assertEqual(done, {("nontext", "Sim__11.tar_large_doc")})
+            self.assertEqual(len(kept[0]["ground_truth"]), len(huge_gt))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

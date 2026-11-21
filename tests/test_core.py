@@ -30,6 +30,18 @@ class DatasetTests(unittest.TestCase):
             {"occlusion_type": "scribble", "occlusion_density": "dense"},
         )
         self.assertEqual(
+            parse_occlusion_metadata("Black_Ink__0p5pct__1.tar_1401.0001.gz_paper_0"),
+            {"occlusion_type": "Black_Ink", "occlusion_density": "0p5pct"},
+        )
+        self.assertEqual(
+            parse_occlusion_metadata("Sim__11.tar_1701.04874.gz_Cu_NaFeAs_Jan2017_6_ori"),
+            {"occlusion_type": "Sim", "occlusion_density": "unknown"},
+        )
+        self.assertEqual(
+            parse_occlusion_metadata("Through_Stamp__110.tar_1705.08515.gz__plateau_arxiv_9_ori"),
+            {"occlusion_type": "Through_Stamp", "occlusion_density": "unknown"},
+        )
+        self.assertEqual(
             parse_occlusion_metadata("stamp_only"),
             {"occlusion_type": "stamp_only", "occlusion_density": "unknown"},
         )

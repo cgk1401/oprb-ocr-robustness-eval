@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import platform
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
@@ -144,6 +145,17 @@ def _coerce_csv_row(raw: dict[str, str]) -> dict[str, Any]:
     return row
 
 
+def _raise_csv_field_limit() -> None:
+    """Increase CSV field size limit so multi-megabyte GT transcripts can resume safely."""
+    limit = sys.maxsize
+    while limit > csv.field_size_limit():
+        try:
+            csv.field_size_limit(limit)
+            return
+        except OverflowError:
+            limit //= 10
+
+
 def load_existing_results(
     results_csv: Path,
     valid_keys: set[tuple[str, str]],
@@ -153,6 +165,7 @@ def load_existing_results(
     if not results_csv.exists():
         return [], set()
 
+    _raise_csv_field_limit()
     kept_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     with results_csv.open("r", encoding="utf-8", newline="") as handle:
         for raw in csv.DictReader(handle):
