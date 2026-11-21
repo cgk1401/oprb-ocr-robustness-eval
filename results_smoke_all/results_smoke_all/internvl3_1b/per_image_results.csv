@@ -1,0 +1,218 @@
+category,sample_id,image_path,gt_path,occlusion_type,occlusion_density,model_slug,model_id,status,prediction,ground_truth,latency_sec,generated_tokens,possibly_truncated,cer,wer,token_precision,token_recall,token_f1,gt_words,pred_words,error
+text,Black_Ink__0p5pct__1.tar_1601.00226.gz_RCSurveyFinal2_12_ori,/tmp/oprb_test/text/img/Black_Ink__0p5pct__1.tar_1601.00226.gz_RCSurveyFinal2_12_ori.jpg,/tmp/oprb_test/text/gt/Black_Ink__0p5pct__1.tar_1601.00226.gz_RCSurveyFinal2_12_ori.txt,Black_Ink,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"A SURVEY ON REVERSE CARLESON MEASUREMENT
+
+It turns out that the Paley-Wiener space \( PW \) can be viewed as a certain type of model space. We follow [48]. Let
+
+\[
+\psi(z) = \exp\left(2\pi \frac{z+1}{z-1}\right)
+\]
+
+be the atomic inner function with point mass at \( z = 1 \) and with weight \( 2\pi \),
+
+\[
+\left( \mathcal{F} f(x) \right) = \frac{1}{\sqrt{2\pi}} \int e^{-i x f(t) \, dt} \, \text{d}t,
+\]
+
+the Fourier transform on \( L^2(\mathbb{R}) \), and
+
+\[
+J = L^2(\mathbb{R}) \mapsto L^2(\mathbb{R}), \quad \left( J g(x) = \frac{1}{\sqrt{\pi} \frac{x+i}{x+i}} f\left( \frac{x-i}{x+i} \right) \right).
+\]
+
+It is well known that \( \mathcal{F} \) is a unitary operator on \( L^2(\mathbb{R}) \) and a change of variables will show that
+
+\[
+\left( \mathcal{F} J \kappa_\psi = L^2 \right)
+\]
+
+is a unitary map from \( L^2(\mathbb{R}) \) to \( L^2(\mathbb{R}) \). It is also known [48, p. 33] that
+
+\[
+(T \mathcal{F} J) \kappa_\psi = L^2[-\pi, \pi]
+\]
+
+is the translation operator then
+
+\[
+(T \mathcal{F} J) \kappa_\psi = L^2[-\pi, \pi]
+\]
+
+Thus the Paley-Wiener space is an isometric copy of a certain model space in a prescribed way. An important set associated with an inner function is its boundary spectrum
+
+\[
+\sigma(\theta) := \left\{ \xi \in \mathbb{T}: \lim\limits_{z \to \xi} \left| \frac{\sigma(\theta)(z)}{z} \right| = 0 \right\}.
+\]
+
+Using the factorization of \( \Theta \) into a Blaschke product and a singular inner function, one can show that when \( \sigma(\Theta) \neq \mathbb{T} \), there is a two-dimensional open neighborhood \( \Omega \) containing \( \mathbb{T} \, \sigma(\Theta) \) such that \( \Theta \) has an analytic continuation to \( \Omega \).
+
+Functions in model spaces can have more regularity than generic functions in \( H^2 \). Indeed, a result of Moeller [38] says every function in \( K_\theta \) follows the behavior of its corresponding inner functions and has an analytic continuation to a two-dimensional open neighborhood of \( T \, \sigma(\Theta) \). In fact, one can say a little bit more. Indeed, for every \( \xi \in \mathbb{T} \, \sigma(\Theta) \) the evaluation functional
+
+\[
+E_\xi f = f(\xi) \, \text{is continuous on } K_\theta \text{ with }
+\]
+
+\[
+\| E_\xi \| = \sqrt{|\Theta'(\xi)|}.
+\]
+
+Thus","A SURVEY ON REVERSE CARLESON MEASURES 13 (cid:18) (cid:19) It turns out that the Paley-Wiener space P W can be viewed as a certain type of model space. We follow [48]. Let z + 1 Ψ(z) := exp 2π − (cid:90) z 1 be the atomic inner function with point mass at z = 1 and with weight 2π, √1 − (F f)(x) := e ixtf(t)dt, 2π R (cid:0) (cid:1) R the Fourier transform on L2( ), and − → R √1 1 x i J : L2(m) L2( ), (Jg)(x) = f . π x + i x + i R It is well known that F is a unitary operator on L2( ) and a change of variables will show that R J is a unitary map from L2(m) onto L2( ). It is also known [48, p. 33] that K (F J) = L2[0, 2π]. Ψ If → − T : L2[0, 2π] L2[ π, π], (T h)(x) = h(x + π) is the translation operator then K − (T F J) = L2[ π, π] Ψ and K (F T F J) = P W. Ψ Thus the Paley-Wiener space is an isometric copy of a certain model space in a prescribed way. An important set associated with an inner function is its boundary spectrum (cid:26) (cid:27) ∈ T | | (6.1) σ(Θ) := ξ : lim Θ (z) = 0 . → z ξ Using the factorization of Θ into a Blaschke product and a singular inner function, one can show (cid:54) T T \ that when σ(Θ) = , there is a two-dimensional open neighborhood Ω containing σ(Θ) such that Θ has an analytic continuation to Ω. Functions in model spaces can have more regularity than generic functions in H2. Indeed, a K result of Moeller [38] says every function in follows the behavior of its corresponding inner Θ T \ functions and has an analytic continuation to a two dimensional open neighborhood of σ(Θ). ∈ T \ In fact, one can say a little bit more. Indeed, fo(cid:112)r every ξ σ(Θ) the evaluation functional K E f = f(ξ) is continuous on with ξ Θ (cid:107) (cid:107) | (cid:48) | E = Θ (ξ) . ξ Thus ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine##",2.472733875625181,773,False,0.5419637959407569,0.577023498694517,0.5956873315363881,0.577023498694517,0.5862068965517241,383,371,
+text,Black_Ink__2p0pct__100.tar_1506.08581.gz_Arxiv_makantasis_4_ori,/tmp/oprb_test/text/img/Black_Ink__2p0pct__100.tar_1506.08581.gz_Arxiv_makantasis_4_ori.jpg,/tmp/oprb_test/text/gt/Black_Ink__2p0pct__100.tar_1506.08581.gz_Arxiv_makantasis_4_ori.txt,Black_Ink,2p0pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"In order to not express any specific preference about the form of the Gaussian components through the introduction of priors, we use uninformative priors by setting the values of hyperparameters \( m_0, \beta_0, a_0 \) and \( b_0 \) to appropriate values as shown in Section . 
+
+Having defined the parametric form of observed data, latent variables and parameters distributions, our goal is to approximate the posterior distribution \( p(Y|X) \) and the model evidence \( p(X) \), where \( Y = \{ {2} \{ {X}, \omega, \mu, \tau \} \} \) is the set with distribution \( q(Y) \), which contains all model latent variables and parameters. Based on the Bayes rule, which states that \( p(X) p(Y|X) = \) \( p(X, Y) \) the logarithm of distribution \( p(X) \) can be expressed as
+
+\[
+\ln p(X) = \int q(Y) \ln \frac{p(X, Y)}{q(Y)} \, dY - \int q(Y) \ln \frac{p(Y|X)}{q(Y)} \, dY = \mathcal{L}(q||p)
+\]
+
+(10a)
+
+(10b)
+
+where \( K L(q||p) \) is the Kullback-Leibler divergence between \( q(Y) \) and \( p(Y|X) \) distributions and \( \mathcal{L}(q) \) is the lower bound of \( \ln p(X) \). Since \( K L(q||p) \) is a non negative quantity, equals to zero only if \( q(Y) \) is equal to \( p(Y|X) \), maximization of \( \ln p(X) \) is equivalent to minimizing of \( K L(q||p) \). For minimizing \( K L(q||p) \) and estimating \( p(X) \) we exploit the EM algorithm, as shown in Section .
+
+By making the assumption, based on variational inference, that the distribution \( q(Y) \) can be factorized over \( M \) disjoint sets such as \( q(Y) = \prod_{j=1}^M q_i(Y_j) \), as shown in [1], the optimal solution \( q^*(Y_j) \) corresponds to the minimization of \( K L(\mathcal{L}||n) \) is given by
+
+\[
+\ln q^*(Y_j) = \mathcal{E}_{ij} \ln p(X, Y_j) + \mathcal{L}(q||p)
+\]
+
+(11)
+
+where \( \mathcal{E}_{ij} \) is the expectation of the joint distribution over all variables \( Y_j \) for \( j \neq i \) and \( C \) is a constant.
+
+By presenting the analytical solution for the optimal distributions \( q^*(Z), q^{\omega}, q^{\tau} \) and \( q^{\mu}(\tau) \).
+
+According to (5), (6), (8) and (11)
+
+3. Optimal model parameter distributions
+
+According to (5), (6), (8) and (11)
+
+3.1. Optimal \( q^*(Z) \) distribution
+
+Using (11) and the factorized form of (12) the distribution of the optimized factor \( q^*(Z) \) is given by a Multinomial distribution of the form
+
+\[
+p(X, Z, \omega, \mu, \tau) = p(X|Z, \omega, \mu, \tau) p(Z|\omega) p(\omega) p(\mu|\tau) p(\tau)
+\]
+
+p(Z) = p(X|Z, μ, τ) = p(X|Z, μ, τ)p(Z|ω)
+
+p(ω)p(μ|τ)p(τ)
+
+Using (11) and the factorized form of (12) the distribution of the optimized factor \( q^*(Z) \) is given by a Multinomial distribution of the form","In order to not express any speciﬁc preference about the form of the Gaussian components through the introduction of priors, we use uninformative priors by setting the values of hyperparameters m , β , a and b to appropriate values as shown 0 0 0 0 in Section . Having deﬁned the parametric form of observed data, latent variables and parameters distributions, our goal is to approx- | { } imate the posterior distribution p(Y X) and the model evidence p(X), where Y = Z, (cid:36), µ, τ is the set with distribution | q(Y ), which contains all model latent variables and parameters. Based on the Bayes rule, which states that p(X)p(Y X) = p(X, Y ) the logarithm of distribution p(X) can be expressed as (cid:90) (cid:90) p(X, Y ) − ln p(X) = q(Y ) ln dY (10a) q(Y ) | − p(Y X) q(Y ) ln dY q(Y ) L || = (q) + KL(q p) (10b) || | L where KL(q p) is the Kullback-Leibler divergence between q(Y ) and p(Y X) distributions and (q) is the lower bound of || | ln p(X). Since KL(q p) is a non negative quantity, equals to zero only if q(Y ) is equal to p(Y X), maximization of ln p(X) || || is equivalent to minimizing of KL(q p). For minimizing KL(q p) and estimating p(X) we exploit the EM algorithm, as shown in Section . (cid:81) By making the assumption, based on variational inference, that the distribution q(Y ) can be factorized over M disjoint sets ∗ || such as q(Y ) = M q (Y ), as shown in [1], the optimal solution q (Y ) corresponds to the minimization of KL(q p) is i=1 i i j j given by ∗ E C ln q (Y ) = (cid:54) [ln p(X, Y )] + (11) j j i=j E (cid:54) C where (cid:54) [ln p(X, Y )] is the expectation of the joint distribution over all variables Y for j = i and is a constant. i=j j P(X, Y ) is modeled through (12). ∗ In the following, we present the analytical solution for the optimal distributions q (Y ) for model parameters and latent ∗ ∗ ∗ ∗ | j j variables, i.e. the optimal distributions q (Z), q ((cid:36)), q (τ) and q (µ τ). 3. OPTIMAL MODEL PARAMETER DISTRIBUTIONS According to (5), (6), (8) and (9), the joint distribution of all random variables can be factorized as follows | | p(X, Z, (cid:36), µ, τ) =p(X Z, µ, τ)p(Z (cid:36)) (12) | p((cid:36))p(µ τ)p(τ) X corresponds to the set of the observed variables. All proofs are given in Appendix . ∗ 3.1. Optimal q (Z) distribution ∗ Using (11) and the factorized form of (12) the distribution of the optimized factor q (Z) is given by a Multinomial distri- bution of the form ##LTLine## ##LTLine##",2.472733875625181,888,False,0.3790453074433657,0.5814432989690722,0.5987124463519313,0.5752577319587628,0.5867507886435331,485,466,
+text,Through_Dust__0p5pct__106.tar_1606.01876.gz_nsquiver-MRL-accepted_8_ori,/tmp/oprb_test/text/img/Through_Dust__0p5pct__106.tar_1606.01876.gz_nsquiver-MRL-accepted_8_ori.jpg,/tmp/oprb_test/text/gt/Through_Dust__0p5pct__106.tar_1606.01876.gz_nsquiver-MRL-accepted_8_ori.txt,Through_Dust,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"(20)
+
+0 → ℝₜᵢ → V → V → 0
+
+where x ∈ ℱ(V)ᵢ;k, p ∈ Vᵢ;k, q = ker xᵢ. Consider the obvious projections
+
+(21)
+
+A(ν; i₀) ⊗ A(ν; i₀) × Surj(V, Vᵢ) → A(ν; i₀) ⊗ V → A(ν; i₀, k)
+
+where Surj(V, Vᵢ) is the space of subjective linear maps. The following generalizes
+
+[KS97, Lemma 5.2.3] (see also [Lus91, §12]).
+
+Proposition 3.10. π₁ is a locally trivial fiber bundle with fibers isomorphic to
+
+GL(ℱᵦ) × GL(ℱᵦ).
+
+In particular, this gives a bijection between Irr ℱ(ν; i₀) and Irr A(ν; i₀, k).
+
+Remark 3.11. The Hom(Fdim V¹ - dim V, ℱᵦ) in the fiber of π₂ is because, to extend
+
+an element of ℱ(ν) to an element of ℱ(νᵢ) to an element of ℱ(νᵢ), where V = V ⊗ ℱᵦ, one must choose a map from V¹ to Fᵣⁱ, subject to the condition that its kernel contains im xᵢ.
+
+Proof of Proposition 3.10. Let r = dim V¹ - dim V. Fix the following data:
+
+• An isomorphism ψ: Vᵣ ⊗ Fᵣ¹ → V. Let W = ψ(νᵣ) ⊂ V. Let Fᵣ¹ → V. Let Fᵣ² → V/ W and Fᵣ¹ → V/W.
+
+• An injective map t: Fᵣ¹ → V/W, and
+
+For all x in some open dense subset of ℱ(ν; i₀; k), Vᵣ = W ⊕ ker xᵢ. Let
+
+(22)
+
+πkxᵢ → πkxᵢ, and πw: V → W
+
+be the corresponding projections. Notice that πkxᵢ is well defined on V/W, and
+
+(23)
+
+πkxᵢ ⊗ πkxᵢ = Idk, π ⊗ πkxᵢ = IdV/W.
+
+First consider π₁. The map
+
+(24)
+
+(x, p, q) → (x, (p ψ₁, m⁻¹ o πq))
+
+is injective.","CRYSTALS AND MODULATED GRAPHS 10009 (20) 0 → Fk → V → V¯ → 0 i (cid:54) which is trivial on V for all j = i. Explicitly, Λ(v; i; k) is the set of triples (x, p, q) where x ∈ Λ(V ) , p :j V (cid:55)→ V¯ is surjective, q : Fk (cid:55)→ V is injective, and ker p = i;k i i i im q = ker x . Consider the obvious projections i ←− × ←− −→ (21) Λ(v) π3 Λ(v¯) Surj(V , V¯ ) π2 Λ(v; i; k) π1 Λ(v) , i;0 i;0 i i i;k where Surj(V , V¯ ) is the space of surjective linear maps. The following generalizes i i § [KS97, Lemma 5.2.3] (see also [Lus91, 12]). Proposition 3.10. π is a locally trivial ﬁber bundle with ﬁbers isomorphic to 1 GL(V¯ ) × GL(Fk). i i π is a locally trivial ﬁber bundle with ﬁbers isomorphic to 2 GL(Fk) × Hom(FdimV i−dimV i, Fk). i i i In particular, this gives a bijection between Irr Λ(v) and Irr Λ(v) . i;0 i;k Remark 3.11. The Hom(FdimV i−dimV i, Fk) in the ﬁber of π is because, to extend an element of Λ(V¯ ) to an eliement of Λ(V )i, where V = V¯ ⊕ F2 k, one must choose a i map from V¯ i to Fk, subject to the condition that its kernel contains im x˜ . i i − Proof of Proposition 3.10. Let r = dim V i dim V¯ . Fix the following data: • ⊕ F → i ⊂ An isomorphism ψ : V k V . Let W = ψ(V ) V , and let ψ : → i i i i i 1 V W be the resulting isomorphism. Consider also the isomorphism i F → → m : k V /W and the projection map π : V V /W. • i i F → i i An injective map ι : r (cid:44) V i. i ⊕ For all x in some open dense subset of Λ(v; i; k), V = W ker x . Let i i → → (22) π : V ker x , and π : V W kerxi i i W i be the corresponding projections. Notice that π is well deﬁned on V /W, and kerxi i ◦ | ◦ (23) π π = Id, π π = Id . kerxi kerxi kerxi Vi/W First consider π . The map 1 → ◦ − ◦ ◦ (24) (x, p, q) (x, (p ψ , m 1 π q)) 1 ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine##",2.472733875625181,568,False,0.45217391304347826,0.6534216335540839,0.6751824817518248,0.4083885209713024,0.5089408528198075,453,274,
+text,White_Whitener__0p5pct__103.tar_1804.05375.gz_dg-TWn_15_ori,/tmp/oprb_test/text/img/White_Whitener__0p5pct__103.tar_1804.05375.gz_dg-TWn_15_ori.jpg,/tmp/oprb_test/text/gt/White_Whitener__0p5pct__103.tar_1804.05375.gz_dg-TWn_15_ori.txt,White_Whitener,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"Corollary 1.4 follows from Proposition 4.4 and Proposition 4.7
+
+Acknowledgement. This research was supported in part by the International Centre for Theoretical Sciences (ICTS) during a visit for participating in the program - Geometry, Groups and Dynamic (Code: ICTS/gd2017/14). We thank ICTS for the hospitality during the work. Partial support is also acknowledged from the DST project INT/RUS/RSF/P-2. Day was supported by a UGC JRF during the course of this work.
+
+References
+
+[BGN18] Valeriy G. Bardakov, Krishnendu Gongopadhyay, and Mikhail V. Neshchadim. Commutator sub- groups of virtual and wielded braid groups. arXiv:1802.01383, 2018.
+
+[BW11] Martin R. Bridson and Henry Wilton. Groups Geom. Dyn., 5(2):301-325, 2011.
+
+[DG18] Souyma Dey and Krishnendu Gongopadhyay. Commutator subgroups of welded braid groups. Topology Appl., 237-7-20, 2018.
+
+[GL69] E. A. Gorin and V. Ja. Lin. Algebraic equations with continuous coefficients, and certain questions of the algebraic theory of braids. Mat. Sb. (N.S.), 78 (120):579-610, 1969.
+
+[JS94] Gareth Jones and David Singerman. Maps, hypermaps and triangle groups. In The Grothendieck theory of dessins d'enfants (Luminy, 1993), volume 200 of London Math. Soc. Lecture Note Ser., pages 115-145.
+
+[Kho97] Mikhail Khovanov, Doodle groups. Trans. Amer. Math. Soc., 349(6):2297-2315, 1997.
+
+[Kz92] Sa' Kalajd' zievski. Automorphism group of a free group: centralizers and stabilizers. J. Algebra, 150(2):435-502, 1992.
+
+[Lí0] Michael Løne. Presentations of subgroups of the braid group generated by powers of band generators. Topology Appl., 157(7):1127-1135, 2010.
+
+[Man97] Sandro Manfredini. Some subgroups of Artin's braid group. Topology Appl., 78(1-2):123-142, 1997.
+
+[MKS04] Wilhelm Magnus, Abraham Karrass, and Donald Solitar. Combinatorial group theory. Dover Publications, Inc., Mineola, NY, second edition, 2004. Presentations of groups in terms of generators and relations.
+
+[MR] Jamie Mulholland and Dale Rolfsen. Local indicability and commutator subgroups of artin groups. ArXiv, arXiv:0606116.
+
+[Ore12] S. Yu. Orekov. On the commutants of Artin groups. Dokl. Akad. Nauk, 442(6):740-742, 2012.
+
+[PV16] T. E. Panov and Ya. A. Verékin. Polyhedral products and commutator subgroups of right-angled Artin and Coxeter groups. Mat. Sb., 207(11):105-126, 2016.
+
+[Vin83a] Andrew Vince. Combinatorial maps. J. Combin. Theory Ser. B, 3(1):21, 1983.
+
+[Vin83b] Andrew Vince. Regular combinatorial maps. J. Combin. Theory Ser. B, 35(3):256-277, 1983.
+
+[Voe90] Vladimir Voevodsky. Flags and grothendieck cartographical group in higher dimensions. CSTARC I
+
+[Zin75] V. M. Zinde. Commutants of Artin groups. Uspehi Mat. Nauk, 30(5(185)):207-208, 1975.
+
+Indian Institute of Science Education and Research (IISER) Mohali, Sector 81, SAS Nagar, P. O. Manauli, Punjab 140306, India. Email address: souyma.xsccal@gmail.com
+
+Indian Institute of Science Education and Research (IISER) Mohali, Sector 81, SAS Nagar, P. O. Manauli, Punjab 140306, India. Email address: krishnendu@isermohali.ac.in, krishnendugmail.com","16 SOUMYA DEY AND KRISHNENDU GONGOPADHYAY Corollary 1.4 follows from Proposition 4.4. and Proposition 4.7. Acknowledgement. This research was supported in part by the International Centre for Theoretical Sciences (ICTS) during a visit for participating in the program - Geometry, Groups and Dynamics (Code: ICTS/ggd2017/11). We thank ICTS for the hospitality during the work. Partial support is also acknowledged from the DST project INT/RUS/RSF/P-2. Dey was supported by a UGC JRF during the course of this work. References [BGN18] Valeriy G. Bardakov, Krishnendu Gongopadhyay, and Mikhail V. Neshchadim. Commutator sub- groups of virtual and welded braid groups. arXiv, arXiv:1802.01383, 2018. [BW11] Martin R. Bridson and Henry Wilton. On the diﬃculty of presenting ﬁnitely presentable groups. Groups Geom. Dyn., 5(2):301–325, 2011. [DG18] Soumya Dey and Krishnendu Gongopadhyay. Commutator subgroups of welded braid groups. Topology Appl., 237:7–20, 2018. [GL69] E. A. Gorin and V. Ja. Lin. Algebraic equations with continuous coeﬃcients, and certain questions of the algebraic theory of braids. Mat. Sb. (N.S.), 78 (120):579–610, 1969. [JS94] Gareth Jones and David Singerman. Maps, hypermaps and triangle groups. In The Grothendieck theory of dessins d’enfants (Luminy, 1993), volume 200 of London Math. Soc. Lecture Note Ser., pages 115–145. Cambridge Univ. Press, Cambridge, 1994. [Kho97] Mikhail Khovanov. Doodle groups. Trans. Amer. Math. Soc., 349(6):2297–2315, 1997. [Kz92] Saˇ so Kalajdˇ zievski. Automorphism group of a free group: centralizers and stabilizers. J. Algebra, 150(2):435–502, 1992. [L¨10] Michael Lo¨nne. Presentations of subgroups of the braid group generated by powers of band generators. Topology Appl., 157(7):1127–1135, 2010. [Man97] Sandro Manfredini. Some subgroups of Artin’s braid group. Topology Appl., 78(1-2):123–142, 1997. Special issue on braid groups and related topics (Jerusalem, 1995). [MKS04] Wilhelm Magnus, Abraham Karrass, and Donald Solitar. Combinatorial group theory. Dover Pub- lications, Inc., Mineola, NY, second edition, 2004. Presentations of groups in terms of generators and relations. [MR] Jamie Mulholland and Dale Rolfsen. Local indicability and commutator subgroups of artin groups. ArXiv, arXiv:math/0606116. [Ore12] S. Yu. Orevkov. On the commutants of Artin groups. Dokl. Akad. Nauk, 442(6):740–742, 2012. [PV16] T. E. Panov and Ya. A. Ver¨evkin. Polyhedral products and commutator subgroups of right-angled Artin and Coxeter groups. Mat. Sb., 207(11):105–126, 2016. [Vin83a] Andrew Vince. Combinatorial maps. J. Combin. Theory Ser. B, 34(1):1–21, 1983. [Vin83b] Andrew Vince. Regular combinatorial maps. J. Combin. Theory Ser. B, 35(3):256–277, 1983. [Voe90] Vladimir Voevodsky. Flags and grothendieck cartographical group in higher dimensions. CSTARCI Math. Preprints, 1990. [Zin75] V. M. Zinde. Commutants of Artin groups. Uspehi Mat. Nauk, 30(5(185)):207–208, 1975. Indian Institute of Science Education and Research (IISER) Mohali, Sector 81, SAS Nagar, P. O. Manauli, Punjab 140306, India. Email address: soumya.sxccal@gmail.com Indian Institute of Science Education and Research (IISER) Mohali, Sector 81, SAS Nagar, P. O. Manauli, Punjab 140306, India. Email address: krishnendu@iisermohali.ac.in, krishnendug@gmail.com",2.472733875625181,1123,False,0.09055118110236221,0.1600877192982456,0.9140811455847255,0.8399122807017544,0.8754285714285716,456,419,
+nontext,Black_Ink__0p5pct__1.tar_1601.00252.gz_2016-01-02_arXiv_7_ori,/tmp/oprb_test/nontext/img/Black_Ink__0p5pct__1.tar_1601.00252.gz_2016-01-02_arXiv_7_ori.jpg,/tmp/oprb_test/nontext/gt/Black_Ink__0p5pct__1.tar_1601.00252.gz_2016-01-02_arXiv_7_ori.txt,Black_Ink,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"Figure 1: Colouring online for the crown graphs \( C_4 \) with buffering: \( b = 1 \) and \( b = 2 \) (left) and \( b = 2 \) (right)  
+- If \( k = 1 \), the complete graph on \( n \) vertices.  
+- \( K_{s,n} \) is the Petersen graph.  
+Miller in [14] looks at the class of Kneser graphs as an interesting one and still unconsidered.  
+At first let us consider the simplest example, i.e. Petersen graph, using the greedy algorithm with the buffer of size \( b = 1 \) and \( b = 2 \). Let us assume that vertices of Petersen graph are numbered in the lexigraphic order:  
+(5)  
+
+In the following example we point out that a buffering can both decrease and increase the necessary number of colours. However, as we point out through simulations in Section , the average number colours used by our algorithm with the buffer of size \( b = 2 \) is a bit smaller than the average number colours given with the buffer of size \( b = 1 \), i.e., without buffering.  
+Therefore we can formulate the following problem.  
+Problem 10. Determine the smallest \( b \) that  
+\[
+\frac{EC_{n,k}^{(2)}}{n - 2k + 2} - \frac{EC_{n,k}^{(b)}}{n - 2k + 2} > \delta
+\]  
+(6)","6:A 8:B 6:C 8:D 5:A 7:B 5:C 7:D 2:A 4:B 2:B 4:B 1:A 3:B 1:A 3:A C Figure 1: Colouring online for the crown graphs with buﬀering: b = 1 4 (left) and b = 2 (right) • K If k = 1, then = K , the complete graph on n vertices. n,k n • K is the Petersen graph. 5,2 Miller in [14] looks at the class of Kneser graphs as an interesting one and still unconsidered. At ﬁrst let us consider the simplest example, i.e. Petersen graph, using the greedy algorithm with the buﬀer of size b = 1 and b = 2. Let us assume that vertices of Petersen graph are numbered in the lexicographic order: { } { } { } v = 1, 2 , v = 1, 3 , . . . , v = 4, 5 . (5) 1 2 10 In the following example we point out that a buﬀering can both decrease and increase the necessary number of colours. However, as we point out through simulations in Section , the average number colours used by our algorithm with the buﬀer of size b = 2 is a bit smaller than the average number colours given with the buﬀer of size b = 1, i.e. without buﬀering. Therefore we can formulate the following problem. Problem 10. Determine the smallest b that EC(2) − EC(b) − n,k − n,k > δ (6) n 2k + 2 n 2k + 2 8 ##LTFigure## ##LTFigure## ##LTLine## ##LTLine##",2.472733875625181,337,False,0.2653910149750416,0.4268774703557312,0.8054298642533937,0.7035573122529645,0.7510548523206751,253,221,
+nontext,Black_Ink__2p0pct__100.tar_1408.1739.gz_Kim_Arxiv_BSIT_v2_2_ori,/tmp/oprb_test/nontext/img/Black_Ink__2p0pct__100.tar_1408.1739.gz_Kim_Arxiv_BSIT_v2_2_ori.jpg,/tmp/oprb_test/nontext/gt/Black_Ink__2p0pct__100.tar_1408.1739.gz_Kim_Arxiv_BSIT_v2_2_ori.txt,Black_Ink,2p0pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"Figure 1: Theoretical description of BSIT. a. Brillouin phase matching requires two optical modes of a system that are separated by the acoustic parameters in ω-k space. b. In a BSIT experiment, control and probe lasers are coupled to phase matched optical fiber. A forward-SBS opto-acoustic interaction takes place within the resonator. The control laser pumps the lower frequency optical mode to allow anti-Stokes scattering while the resonator suppresses Stokes scattering (Bottom) A probe laser scans through the optical resonances, visible as a drop in waveguide transmission (Top) From traditional SBS theory [12] anti-Stokes absorption is predicted which intuitively should increase the probe loss. However, when (ω_p = ω_c + Ω_B, k_i represent a transparency is observed due to interference between Stokes scattering pathways. k_i represent the respective dissipation rates of the two optical modes.","a Phonon dispersion Optical dispersion Ω ω (ω , k ) Optical phonons 2 2 THz (ω , k ) ω - ω =Ω (Ω , q ) 1 1 2 1 B GHz A c o u s t i c p h o n o n s B B k2- k1=qB q k b Control ω Tapered coupler c BSIT measured in transmission Probe ω p Resonator Op(cid:3)cal signals in (ω , k ) 1 1 in (ω , k ) 2 2 Microscope image Acoustic signal in (Ω , q ) q k B B B k 1 2 Forward SBS interaction c Stokes gain n n gai ΓB ωc + ΩB ω ui ω - Ω ω p o rill c B c ΓB B An(cid:3)-Stokes loss Induced transparency n eo dsi guimis κ1 κ2 es Wavtran (ω1, k1) (ω2, k2) ω ω p c Figure 1: Theoretical description of BSIT. a. Brillouin phase matching requires two optical modes of a system that are separated by the acoustic parameters in ω-k space. b. In a BSIT experiment, control and probe lasers are coupled to phase matched optical whispering gallery modes of a resonator by means of a tapered optical ﬁber. A forward-SBS opto-acoustic interaction takes place within the resonator. c. The control laser pumps the lower frequency optical mode to allow anti-Stokes scattering while the resonator suppresses Stokes scattering [9]. (Bottom) A probe laser scans through the optical resonances, visible as a drop in waveguide transmission [25]. (Top) From traditional SBS theory [12] anti-Stokes absorption is predicted for a probe signal at ω = ω + Ω , p c B which intuitively should increase the probe loss. However, when (Ω , q ) represent a long lived phonon mode, B B a transparency is observed due to interference between Stokes and anti-Stokes scattering pathways. κ represent i the respective dissipation rates of the two optical modes. 3 ##LTFigure## ##LTFigure## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine##",2.472733875625181,190,False,0.5775324051848296,0.6510989010989011,0.9629629629629629,0.35714285714285715,0.5210420841683366,364,135,
+nontext,Through_Dust__0p5pct__106.tar_1606.02113.gz_nc2dom_rev3_7_ori,/tmp/oprb_test/nontext/img/Through_Dust__0p5pct__106.tar_1606.02113.gz_nc2dom_rev3_7_ori.jpg,/tmp/oprb_test/nontext/gt/Through_Dust__0p5pct__106.tar_1606.02113.gz_nc2dom_rev3_7_ori.txt,Through_Dust,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"Figure 1. Log-log plot of the first order \( C_i \)s the sum of which yields the biased density-density terms. We compare two cases, \( b_2 = \text{constant} \) (dash-dotted lines) and \( b_2 \, D^{-2}(z) \) which is requested for a conserved number of galaxies (full lines) with \( b_2 \) normalized to unity today. We also plot the first order power spectrum of the lensing term \( 4k_1^2 \) (dashed lines). The second order one-point density contribution decreases. The lensing term \( 4k_1^2 \) over \( \ell \). We see that as the redshift increases, the redshift. While the sum for the lensing term nicely converges, the second order bias term requires a counter-term for convergence. (The numerical results have been obtained with CLASS [26], the Limber approximation is used for the \( \kappa \)-spectrum\(^{\star}\) but not for \( \delta \). useful not to perform the redshift dependent subtraction of \( \langle \delta^2 \rangle \). This is even more true for \( \kappa^2 \) which has a non-trivial redshift dependence. In Fig. 1 We show the first order angular spectra of \( \kappa \) and \( \delta \) for different redshifts. The","10-3 10-4 10-5 10-6 Density Biased Density Lensing 10-7 z = 1. 0 z = 1. 5 z = 2. 0 z = 2. 5 z = 3. 0 10-8 101 102 103 ‘ Figure 1. Log-log plot of the ﬁrst order C ’s the sum of which yields the biased density-density (cid:96) ∝ − terms. We compare two cases, b =constant (dash-dotted lines) and b D 2(z) which is requested 2 2 for a conserved number of galaxies (full lines) with b normalized to unity today. We also plot the 2 ﬁrst order power spectrum of the lensing term 4κ(1)2 (dashed lines). The second order one-point function is given by the sum of (2(cid:96) + 1)Cκ/(4π) over (cid:96). We see that as the redshift increases, the (cid:96) density contribution decreases. The lensing contribution on the other hand is enhances with growing redshift. While the sum for the lensing term nicely converges, the second order bias term requires a counter-term for convergence. (The numerical results have been obtained with class [26], the Limber approximation is used for the κ-spectrum but not for δ.) (cid:104) (cid:105) useful not to perform the redshift dependent subtraction of δ2 . This is even more true for κ2 which has a non-trivial redshift dependence. In Fig. 1 We show the ﬁrst order angular spectra of κ and δ for diﬀerent redshifts. The – 7 – )π4(/ C)1 + ‘2( ‘ ##LTFigure## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine##",2.472733875625181,307,False,0.7457949857188194,0.7012345679012346,0.7680412371134021,0.36790123456790125,0.49749582637729556,405,194,
+nontext,White_Whitener__0p5pct__104.tar_1408.3760.gz_Silas_Haynes_Yates_2013_4_ori,/tmp/oprb_test/nontext/img/White_Whitener__0p5pct__104.tar_1408.3760.gz_Silas_Haynes_Yates_2013_4_ori.jpg,/tmp/oprb_test/nontext/gt/White_Whitener__0p5pct__104.tar_1408.3760.gz_Silas_Haynes_Yates_2013_4_ori.txt,White_Whitener,0p5pct,internvl3_1b,OpenGVLab/InternVL3-1B-hf,ok,"TABLE I: Features of the electron and hole Fermi surfaces of arsenic.
+
+Ref. 2     Ref. 25     Ref. 26     Ref. 27     Ref. 28     Ref. 29     Ref. 30     This work
+
+Electron Fermi surface. All areas are in \( \lambda \) -2
+
+Area normal to the binary (see Fig. 31): tilt angle \( \theta_{\mathrm{B}}^{2} \) (Ref. 25) \( \theta_{\mathrm{S}}^{2} \) (Ref. 26) \( \theta_{\mathrm{H}}^{2} \) (Ref. 27) \( \theta_{\mathrm{I}}^{2} \) (Ref. 28) \( \theta_{\mathrm{L}}^{2} \) (Ref. 29) \( \theta_{\mathrm{X}}^{2} \) (Ref. 30) \( \theta_{\mathrm{U}}^{2} \) (Ref. 31) \( \theta_{\mathrm{B}}^{2} \) (Ref. 32) \( \theta_{\mathrm{T}}^{2} \) (Ref. 33) \( \theta_{\mathrm{L}}^{2} \) (Ref. 34) \( \theta_{\mathrm{X}}^{2} \) (Ref. 35) \( \theta_{\mathrm{U}}^{2} \) (Ref. 36) \( \theta_{\mathrm{B}}^{2} \) (Ref. 37) \( \theta_{\mathrm{T}}^{2} \) (Ref. 38) \( \theta_{\mathrm{L}}^{2} \) (Ref. 39) \( \theta_{\mathrm{X}}^{2} \) (Ref. 40) \( \theta_{\mathrm{U}}^{2} \) (Ref. 41) \( \theta_{\mathrm{B}}^{2} \) (Ref. 42) \( \theta_{\mathrm{T}}^{2} \) (Ref. 43) \( \theta_{\mathrm{L}}^{2} \) (Ref. 44) \( \theta_{\mathrm{X}}^{2} \) (Ref. 45) \( \theta_{\mathrm{U}}^{2} \) (Ref. 46) \( \theta_{\mathrm{B}}^{2} \) (Ref. 47) \( \theta_{\mathrm{T}}^{2} \) (Ref. 48) \( \theta_{\mathrm{L}}^{2} \) (Ref. 49) \( \theta_{\mathrm{X}}^{2} \) (Ref. 50) \( \theta_{\mathrm{U}}^{2} \) (Ref. 51) \( \theta_{\mathrm{B}}^{2} \) (Ref. 52) \( \theta_{\mathrm{T}}^{2} \) (Ref. 53) \( \theta_{\mathrm{L}}^{2} \) (Ref. 54) \( \theta_{\mathrm{X}}^{2} \) (Ref. 55) \( \theta_{\mathrm{U}}^{2} \) (Ref. 56) \( \theta_{\mathrm{B}}^{2} \) (Ref. 57) \( \theta_{\mathrm{T}}^{2} \) (Ref. 58) \( \theta_{\mathrm{L}}^{2} \) (Ref. 59) \( \theta_{\mathrm{X}}^{2} \) (Ref. 60) \( \theta_{\mathrm{U}}^{2} \) (Ref. 61) \( \theta_{\mathrm{B}}^{2} \) (Ref. 62) \( \theta_{\mathrm{T}}^{2} \) (Ref. 63) \( \theta_{\mathrm{L}}^{2} \) (Ref. 64) \( \theta_{\mathrm{X}}^{2} \) (Ref. 65) \( \theta_{\mathrm{U}}^{2} \) (Ref. 66) \( \theta_{\mathrm{B}}^{2} \) (Ref. 67) \( \theta_{\mathrm{T}}^{2} \) (Ref. 68) \( \theta_{\mathrm{L}}^{2} \) (Ref. 69) \( \theta_{\mathrm{X}}^{2} \) (Ref. 70) \( \theta_{\mathrm{U}}^{2} \) (Ref. 71) \( \theta_{\mathrm{B}}^{2} \) (Ref. 72) \( \theta_{\mathrm{T}}^{2} \) (Ref. 73) \( \theta_{\mathrm{L}}^{2} \) (Ref. 74) \( \theta_{\mathrm{X}}^{2} \) (Ref. 75) \( \theta_{\mathrm{U}}^{2} \) (Ref. 76) \( \theta_{\mathrm{B}}^{2} \) (Ref. 77) \( \theta_{\mathrm{T}}^{2} \) (Ref. 78) \( \theta_{\mathrm{L}}^{2} \) (Ref. 79) \( \theta_{\mathrm{X}}^{2} \) (Ref. 80) \( \theta_{\mathrm{U}}^{2} \) (Ref. 81) \( \theta_{\mathrm{B}}^{2} \) (Ref. 82) \( \theta_{\mathrm{T}}^{2} \) (Ref. 83) \( \theta_{\mathrm{L}}^{2} \) (Ref. 84) \( \theta_{\mathrm{X}}^{2} \) (Ref. 85) \( \theta_{\mathrm{U}}^{2} \) (Ref. 86) \( \theta_{\mathrm{B}}^{2} \) (Ref. 87) \( \theta_{\mathrm{T}}^{2} \) (Ref. 88) \( \theta_{\mathrm{L}}^{2} \) (Ref. 89) \( \theta_{\mathrm{X}}^{2} \) (Ref. 90) \( \theta_{\mathrm{U}}^{2} \) (Ref. 91) \( \theta_{\mathrm{B}}^{2} \) (Ref. 92) \( \theta_{\mathrm{T}}^{2} \) (Ref. 93) \( \theta_{\mathrm{L}}^{2} \) (Ref. 94) \( \theta_{\mathrm{X}}^{2} \) (Ref. 95) \( \theta_{\mathrm{U}}^{2} \) (Ref. 96) \( \theta_{\mathrm{B}}^{2} \) (Ref. 97) \( \theta_{\mathrm{T}}^{2} \) (Ref. 98) \( \theta_{\mathrm{L}}^{2} \) (Ref. 99) \( \theta_{\mathrm{X}}^{2} \) (Ref. 100) \( \theta_{\mathrm{U}}^{2} \) (Ref. 101) \( \theta_{\mathrm{B}}^{2} \) (Ref. 102) \( \theta_{\mathrm{T}}^{2} \) (Ref. 103) \( \theta_{\mathrm{L}}^{2} \) (Ref. 104) \( \theta_{\mathrm{X}}^{2} \) (Ref. 105) \( \theta_{\mathrm{U}}^{2} \) (Ref. 106) \( \theta_{\mathrm{B}}^{2} \) (Ref. 107) \( \theta_{\mathrm{T}}^{2} \) (Ref. 108) \( \theta_{\mathrm{L}}^{2} \) (Ref. 109) \( \theta_{\mathrm{X}}^{2} \) (Ref. 110) \( \theta_{\mathrm{U}}^{2} \) (Ref. 111) \( \theta_{\mathrm{B}}^{2} \) (Ref. 112) \( \theta_{\mathrm{T}}^{2} \) (Ref. 113) \( \theta_{\mathrm{L}}^{2} \) (Ref. 114) \( \theta_{\mathrm{X}}^{2} \) (Ref. 115) \( \theta_{\mathrm{U}}^{2} \) (Ref. 116) \( \theta_{\mathrm","5 TABLE I: Features of the electron and hole Fermi surfaces of arsenic. Electron Fermi surface. All areas are in A◦−2 Ref. 2 Ref. 25 Ref. 20 This worka (Theory) (Experiment) (Experiment) Area normaTl itlot tahneglbeidnary [see Fig. S3b]: trigonal-bisectrix plane through L 0.−0587◦1c 0.0−793.20±±± 00..020◦02 0.0733 −01.008.68◦ Area normal to the trigonal [see Fig. S4]: binary-bisectrix plane through L 0.0643 0.0746 0.0002 0.0746 0.096 Area normal to the bisectrix [see Fig. S5]: trigonal-binary plane through L 0.0202 0.026 ◦−2 Hole Fermi surface. All areas are in A ± Area normal to the binary [see Fig. S6]: trigonal-bisectrix plane through Γ ∼0.0343◦ 0.01422 ±0.000◦02 0.02±75 ◦ 0.027◦ Area normaTl itlot tahneglterigonal [see Fig. S7]: binary-bisectrix plane through T (2.464−×+41◦40−4)e (2.45+3−3±7.02.50±07)0.×1◦10−4 +370..301791.5 2.∼1+×3−71.80−◦3 Tilt of necks [see Fig. 5] 11 9.6 0.1 9.7 Combined area normal to the bisectrix [see Fig. S8]: trig.-bin. plane through T 0.0367 0.030 Special k-points H and B. Coordinates are fractional w.r.t. reciprocal lattice vectors. Ref. 2 This work 1 of 6 equivalent H points—maximum of the 5th band (occurs in mirror plane) [0.2043, 0.3758, 0.2043] [0.2050, 0.3753, 0.2050] 1 of 6 equivalent B points—point of accidental degeneracy along TW line [0.4617, 0.5, 0.5383] [0.4472, 0.4999, 0.5528] a These values have been obtained using a Fermi energy recomputed from the Wannier-interpolated DOS of A7 arsenic at 0 GPa, presented in Sec. . b Figures for which the numbering begins with an “S” are found in the supplementary material provided. c Electron pockets: Fermi energy fixed so as to fit the minimum area for magnetic fields in the trigonal-bisectrix plane. d Angle convention followed throughout is that of Ref. 20 (see also Refs. 24–27): angles are measured in the trigonal-bisectrix plane or some parallel plane and with respect to the vertical—the trigonal axis (ΓT) or some parallel line. Positive rotations are in the sense from ΓT to ΓX in the first quadrant of the coordinate system. e Hole pockets: Fermi energy fixed so as to fit this area. a mirror plane and contains the points Γ, T, L, X and U s xi 0.4 B[0.4472,0.4999,0.5528] as indicated in the ﬁgure). The trigonal axis is the ﬁnely a dotted vertical line. The other two lines in the diagrams al 0.3 on the left serve to compare orientations with the other n o two columns. rig 0.2 As we scan from top to bottom in this ﬁrst column o t 0.1 trigonal (corresponding to Animation 0131), we see that the hole t surface initially centered on T distorts in such a way el 0.0 B that by the bottom panel there is a folded cubic surface l ΓX (cut along the body diagonal) centered at Γ. Arsenic at l ra−0.1 ΓL B bisectrix 35 GPa is in the sc phase. The surface is folded due to a the fact that we have two atoms in the unit cell. We no- P −0.2 tice too that by 10 GPa an electron pocket has opened up at T (it has actually already opened up by 8 GPa). Our −0.3 .005 au Fermi surfaces fold from about 27 GPa, agreeing with ± our expected transition pressure of 28 1 GPa. −0.4 B=[.4617, .5, .5383] For the middle column of Fig. 6 (corresponding to An- −0.4 −0.3 −0.2 −0.1 0.0 0.1 0.2 0.3 0.4 imation 0232), the BZ has been sliced by the binary- Parallel to bisectrix axis bisectrix plane through T. This slice thus also contains points W and U as indicated. The dotted-dashed line FIG. 5: Hole pocket: trigonal-bisectrix plane through B. This in these ﬁgures is the bisectrix axis—as a visual aid ﬁgure has been obtained using a Fermi energy recomputed for orientation purposes, the bisectrix axis can be com- from the Wannier-interpolated DOS of A7 arsenic at 0 GPa, pared for corresponding panels of the left-hand and mid- ◦ −1 presented in Sec. . All distances are in A . The inset is the dle columns. The phase transition, again from about analogous cross section as calculated by Lin and Falicov.2 27 GPa, seems to happen when the hole pockets that have opened up at W are just touching the electron pockets appearing on either side of them. rations resulting from geometry optimizations performed In the right-hand column of Fig. 6 (corresponding to on arsenic subjected to pressures up to 200 GPa in that Animation 0333), the BZ has been sliced by the binary- work act as the starting point here for our studies of ar- bisectrix plane through Γ. The dashed lines appearing in senic using Wannier interpolation. We present our ﬁnd- the panels of this column correspond to the dashed lines ings concerning the higher-pressure phase transitions of appearing in the panels of the left-hand column of the arsenic in the supplementary material provided.16 We ex- ﬁgure. At about 27 GPa, we once again see the folding of → ± pect the A7 sc phase transition to occur at 28 1 GPa. the individual electron and hole Fermi surfaces indicating We ﬁrst discuss the left-hand column of Fig. 6, in which that arsenic is now in the sc phase. → the A7 sc phase transition is most noticeable. The left- We have mentioned that the folding of the Fermi sur- hand column of Fig. 6 corresponds to the intersection of faces seen in the bottom row of Fig. 6 is due to the fact the BZ with the trigonal-bisectrix plane through Γ (it is that we are using the two-atom unit cell to model ar- ##LTFigure## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine## ##LTLine##",2.472733875625181,2048,True,0.8001102333272092,0.9688841201716738,0.07632093933463796,0.04184549356223176,0.05405405405405405,932,511,

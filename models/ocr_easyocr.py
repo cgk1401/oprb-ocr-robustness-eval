@@ -25,11 +25,13 @@ class EasyOCRModel(BaseOCRModel):
         self,
         languages: Sequence[str] = ("en",),
         min_confidence: float = 0.0,
+        reco_batch_size: int = 64,
         cache_dir: str | Path | None = None,
     ) -> None:
         super().__init__()
         self.languages = tuple(languages)
         self.min_confidence = min_confidence
+        self.reco_batch_size = max(1, int(reco_batch_size))
         self.cache_dir = str(cache_dir) if cache_dir is not None else None
         self.model_id = f"easyocr:craft+crnn({','.join(self.languages)})"
         self.precision = "fp32"
@@ -87,6 +89,7 @@ class EasyOCRModel(BaseOCRModel):
                 str(image_path),
                 detail=1,
                 paragraph=False,
+                batch_size=self.reco_batch_size,
             )
 
         boxes = self._extract_boxes(raw_detections)
@@ -110,6 +113,7 @@ class EasyOCRModel(BaseOCRModel):
             {
                 "languages": list(self.languages),
                 "min_confidence": self.min_confidence,
+                "reco_batch_size": self.reco_batch_size,
                 "num_parameters": count_torch_parameters(detector, recognizer),
             }
         )

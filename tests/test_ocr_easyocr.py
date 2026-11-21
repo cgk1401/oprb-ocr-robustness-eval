@@ -26,11 +26,18 @@ class _FakeReader:
         self.detector = types.SimpleNamespace(parameters=lambda: [_FakeParam(20_000_000)])
         self.recognizer = types.SimpleNamespace(parameters=lambda: [_FakeParam(8_000_000)])
 
-    def readtext(self, image_path: str, detail: int = 1, paragraph: bool = False):
+    def readtext(
+        self,
+        image_path: str,
+        detail: int = 1,
+        paragraph: bool = False,
+        batch_size: int = 1,
+    ):
         self.last_call = {
             "image_path": image_path,
             "detail": detail,
             "paragraph": paragraph,
+            "batch_size": batch_size,
         }
         return self._detections
 
@@ -75,6 +82,7 @@ class EasyOCRTests(unittest.TestCase):
             self.assertEqual(pred.extra["num_boxes"], 4)
             self.assertEqual(wrapper._reader.last_call["detail"], 1)
             self.assertFalse(wrapper._reader.last_call["paragraph"])
+            self.assertEqual(wrapper._reader.last_call["batch_size"], 64)
 
             info = wrapper.get_model_info()
             self.assertEqual(info["slug"], "easyocr")

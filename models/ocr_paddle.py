@@ -29,6 +29,7 @@ class PaddleOCRModel(BaseOCRModel):
         text_detection_model_name: str | None = None,
         text_recognition_model_name: str | None = None,
         min_confidence: float = 0.0,
+        reco_batch_size: int = 32,
         cache_dir: str | Path | None = None,
     ) -> None:
         super().__init__()
@@ -37,6 +38,7 @@ class PaddleOCRModel(BaseOCRModel):
         self.text_detection_model_name = text_detection_model_name
         self.text_recognition_model_name = text_recognition_model_name
         self.min_confidence = min_confidence
+        self.reco_batch_size = max(1, int(reco_batch_size))
         self.cache_dir = str(cache_dir) if cache_dir is not None else None
         self.precision = "fp32"
         self.model_id = self._build_model_id(ocr_version or "auto")
@@ -73,6 +75,8 @@ class PaddleOCRModel(BaseOCRModel):
                 kwargs["text_detection_model_name"] = self.text_detection_model_name
             if self.text_recognition_model_name is not None:
                 kwargs["text_recognition_model_name"] = self.text_recognition_model_name
+            if "text_recognition_batch_size" in sig_params:
+                kwargs["text_recognition_batch_size"] = self.reco_batch_size
         else:
             self._api_version = "2.x"
             resolved_version = self.ocr_version or "PP-OCRv4"
@@ -90,6 +94,8 @@ class PaddleOCRModel(BaseOCRModel):
                 "use_gpu": use_gpu,
                 "show_log": False,
             }
+            if "rec_batch_num" in sig_params:
+                kwargs["rec_batch_num"] = self.reco_batch_size
 
         self.ocr_version = resolved_version
         self.model_id = self._build_model_id(resolved_version)
@@ -161,6 +167,33 @@ class PaddleOCRModel(BaseOCRModel):
                 )
         return boxes
 
+    def predict_batch(self, image_paths: Sequence[str | Path]) -> list[PredictionResult]:
+        """Run PaddleOCR over multiple images (uses native v3 list input when available)."""
+        if not image_paths:
+            return []
+        self.ensure_loaded()
+
+        if hasattr(self._ocr, "predict") and len(image_paths) > 1:
+            raw_results = list(self._ocr.predict([str(p) for p in image_paths]))
+            if len(raw_results) != len(image_paths):
+                raise RuntimeError(
+                    f"PaddleOCR batch mismatch: expected {len(image_paths)}, got {len(raw_results)}"
+                )
+            outputs: list[PredictionResult] = []
+            for res in raw_results:
+                boxes = self._extract_v3_boxes([res])
+                outputs.append(
+                    PredictionResult(
+                        text=join_ocr_boxes(boxes),
+                        generated_tokens=None,
+                        possibly_truncated=False,
+                        extra={"num_boxes": len(boxes)},
+                    )
+                )
+            return outputs
+
+        return [self.predict(path) for path in image_paths]
+
     def predict(self, image_path: str | Path) -> PredictionResult:
         """Run PaddleOCR detection + recognition and sort boxes into reading order."""
         self.ensure_loaded()
@@ -195,6 +228,7 @@ class PaddleOCRModel(BaseOCRModel):
                 "text_detection_model_name": self.text_detection_model_name,
                 "text_recognition_model_name": self.text_recognition_model_name,
                 "min_confidence": self.min_confidence,
+                "reco_batch_size": self.reco_batch_size,
             }
         )
         return info

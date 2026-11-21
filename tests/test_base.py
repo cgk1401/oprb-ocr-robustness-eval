@@ -9,6 +9,8 @@ from models.base import (
     BaseOCRModel,
     PredictionResult,
     TextBox,
+    configure_left_padding,
+    extract_vlm_batch_predictions,
     join_ocr_boxes,
     normalize_bbox,
     sort_boxes_reading_order,
@@ -67,6 +69,73 @@ class BaseModelTests(unittest.TestCase):
 
         model.unload()
         self.assertFalse(model.is_loaded)
+
+    def test_configure_left_padding_and_batch_eos_trimming(self) -> None:
+        import types
+
+        tokenizer = types.SimpleNamespace(
+            padding_side="right",
+            pad_token=None,
+            pad_token_id=None,
+            eos_token="<eos>",
+            eos_token_id=99,
+        )
+        processor = types.SimpleNamespace(tokenizer=tokenizer)
+        model = types.SimpleNamespace(config=types.SimpleNamespace(pad_token_id=None))
+
+        pad_id = configure_left_padding(processor, model)
+        self.assertEqual(pad_id, 99)
+        self.assertEqual(tokenizer.padding_side, "left")
+        self.assertEqual(tokenizer.pad_token, "<eos>")
+        self.assertEqual(model.config.pad_token_id, 99)
+
+        class _BatchRow:
+            def __init__(self, data):
+                self._data = data
+
+            def __getitem__(self, s):
+                return _BatchRow(self._data[s])
+
+            def tolist(self):
+                return list(self._data)
+
+        class _BatchTensor:
+            def __init__(self, rows):
+                self._rows = rows
+                self.shape = (len(rows), len(rows[0]))
+
+            def __getitem__(self, idx):
+                row_idx, col_slice = idx
+                return _BatchRow(self._rows[row_idx][col_slice])
+
+        class _Decoder:
+            def __init__(self):
+                self.decoded_slices = None
+
+            def batch_decode(self, slices, skip_special_tokens=True, clean_up_tokenization_spaces=False):
+                self.decoded_slices = [s.tolist() for s in slices]
+                return ["short page", "truncated page"]
+
+        # Prompt length = 2. Row 0 finishes at EOS=99 (3 new tokens), padded to 5.
+        # Row 1 hits max_new_tokens=5 with no EOS.
+        out = _BatchTensor([
+            [1, 2, 10, 11, 99, 99, 99],
+            [1, 2, 20, 21, 22, 23, 24],
+        ])
+        dec = _Decoder()
+        preds = extract_vlm_batch_predictions(
+            dec,
+            out,
+            prompt_len=2,
+            max_new_tokens=5,
+            eos_token_ids={99},
+            pad_token_id=99,
+        )
+        self.assertEqual(dec.decoded_slices, [[10, 11, 99], [20, 21, 22, 23, 24]])
+        self.assertEqual(preds[0].generated_tokens, 3)
+        self.assertFalse(preds[0].possibly_truncated)
+        self.assertEqual(preds[1].generated_tokens, 5)
+        self.assertTrue(preds[1].possibly_truncated)
 
 
 if __name__ == "__main__":

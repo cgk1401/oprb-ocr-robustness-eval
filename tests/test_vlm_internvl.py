@@ -44,6 +44,13 @@ class _FakeProcessor:
     def __init__(self) -> None:
         self.last_messages = None
         self.last_inputs = None
+        self.tokenizer = types.SimpleNamespace(
+            padding_side="right",
+            pad_token=None,
+            pad_token_id=None,
+            eos_token="</s>",
+            eos_token_id=99,
+        )
 
     def apply_chat_template(
         self,
@@ -52,13 +59,18 @@ class _FakeProcessor:
         tokenize=True,
         return_dict=True,
         return_tensors="pt",
+        padding=False,
     ):
         self.last_messages = messages
-        self.last_inputs = _FakeInputs({"input_ids": _FakeTensor([[1, 2, 3, 4]])})
+        batch = len(messages) if padding else 1
+        self.last_inputs = _FakeInputs({"input_ids": _FakeTensor([[1, 2, 3, 4]] * batch)})
         return self.last_inputs
 
     def decode(self, tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False):
         return "  InternVL output  "
+
+    def batch_decode(self, tokens_list, skip_special_tokens=True, clean_up_tokenization_spaces=False):
+        return [f"internvl_{i}" for i in range(len(tokens_list))]
 
 
 class _FakeModel:
@@ -70,7 +82,8 @@ class _FakeModel:
 
     def generate(self, **kwargs):
         self.last_kwargs = kwargs
-        return _FakeTensor([[1, 2, 3, 4] + list(range(self.generated_len))])
+        batch = len(kwargs["input_ids"]._data)
+        return _FakeTensor([[1, 2, 3, 4] + list(range(self.generated_len)) for _ in range(batch)])
 
     def parameters(self):
         class _Param:
@@ -153,9 +166,10 @@ class InternVLTests(unittest.TestCase):
             wrapper._is_loaded = True
 
             res = wrapper.predict(Path("doc.jpg"))
-            self.assertEqual(res.text, "InternVL output")
+            self.assertEqual(res.text, "internvl_0")
             self.assertEqual(res.generated_tokens, 6)
             self.assertTrue(res.possibly_truncated)
+            self.assertEqual(wrapper._processor.tokenizer.padding_side, "left")
             self.assertEqual(wrapper._processor.last_inputs.moved_to, ("cuda:0", "bf16"))
             self.assertFalse(wrapper._model.last_kwargs["do_sample"])
             self.assertEqual(
@@ -163,6 +177,9 @@ class InternVLTests(unittest.TestCase):
                 "image",
             )
             self.assertEqual(wrapper.get_model_info()["num_parameters"], 1_100_000_000)
+
+            batch_res = wrapper.predict_batch([Path("d1.jpg"), Path("d2.jpg")])
+            self.assertEqual([r.text for r in batch_res], ["internvl_0", "internvl_1"])
 
             wrapper.unload()
             self.assertFalse(wrapper.is_loaded)

@@ -6,14 +6,15 @@ import csv
 import json
 import platform
 import sys
+import time
 from collections import defaultdict
+from contextlib import nullcontext
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-import time
-from typing import Any, Iterable, Sequence
+from typing import Any, Sequence
 
-from models.base import BaseOCRModel
+from models.base import BaseOCRModel, PredictionResult
 from src.dataset import OPRB_CATEGORIES, OPRB_REPO_ID, read_gt_transcript
 from src.metrics import compute_metrics
 
@@ -64,21 +65,28 @@ class EvaluationConfig:
     max_samples_per_category: int | None = None
     random_seed: int = 42
     normalize_case: bool = True
+    batch_size: int = 1
+    fallback_on_batch_error: bool = True
     resume: bool = True
     retry_errors: bool = True
     empty_cache_each_step: bool = True
     show_progress: bool = True
 
 
-def _iter_progress(items: Sequence[Any], desc: str, enabled: bool) -> Iterable[Any]:
+class _NoOpProgress:
+    def update(self, _n: int = 1) -> None:
+        pass
+
+
+def _open_progress(total: int, desc: str, enabled: bool):
     if not enabled:
-        return items
+        return nullcontext(_NoOpProgress())
     try:
         from tqdm.auto import tqdm
 
-        return tqdm(items, desc=desc)
+        return tqdm(total=total, desc=desc)
     except ImportError:
-        return items
+        return nullcontext(_NoOpProgress())
 
 
 def _cuda_sync() -> None:
@@ -237,6 +245,121 @@ def compute_overall_summary(all_rows: Sequence[dict[str, Any]]) -> dict[str, Any
     return summary
 
 
+def _score_prediction(
+    sample: dict[str, str],
+    model: BaseOCRModel,
+    pred: PredictionResult,
+    elapsed_sec: float,
+    normalize_case: bool,
+) -> dict[str, Any]:
+    """Compute metrics for one `(sample, pred)` pair, capturing GT/metric failures per row."""
+    row: dict[str, Any] = {
+        **sample,
+        "model_slug": model.slug,
+        "model_id": model.model_id,
+    }
+    try:
+        ground_truth = read_gt_transcript(sample["gt_path"])
+        metrics = compute_metrics(
+            ground_truth,
+            pred.text,
+            normalize_case=normalize_case,
+        )
+        row.update(
+            {
+                "status": "ok",
+                "prediction": pred.text,
+                "ground_truth": ground_truth,
+                "latency_sec": elapsed_sec,
+                "generated_tokens": pred.generated_tokens,
+                "possibly_truncated": pred.possibly_truncated,
+                "error": "",
+                **metrics,
+            }
+        )
+    except Exception as exc:
+        row.update(
+            {
+                "status": "error",
+                "possibly_truncated": False,
+                "error": repr(exc),
+            }
+        )
+        print(f"[{model.slug}] Failure on {sample['category']}/{sample['sample_id']}: {exc!r}")
+    return row
+
+
+def _evaluate_single_sample(
+    sample: dict[str, str],
+    model: BaseOCRModel,
+    normalize_case: bool,
+) -> dict[str, Any]:
+    """Run single-image inference with CUDA sync timing and return a scored row."""
+    try:
+        _cuda_sync()
+        start = time.perf_counter()
+        pred = model.predict(sample["image_path"])
+        _cuda_sync()
+        elapsed = time.perf_counter() - start
+    except Exception as exc:
+        print(f"[{model.slug}] Failure on {sample['category']}/{sample['sample_id']}: {exc!r}")
+        return {
+            **sample,
+            "model_slug": model.slug,
+            "model_id": model.model_id,
+            "status": "error",
+            "possibly_truncated": False,
+            "error": repr(exc),
+        }
+    return _score_prediction(sample, model, pred, elapsed, normalize_case)
+
+
+def _evaluate_batch(
+    batch: Sequence[dict[str, str]],
+    model: BaseOCRModel,
+    cfg: EvaluationConfig,
+) -> list[dict[str, Any]]:
+    """Run batched inference when `len(batch) > 1`, falling back per-image on failure."""
+    if len(batch) == 1:
+        return [_evaluate_single_sample(batch[0], model, cfg.normalize_case)]
+
+    try:
+        _cuda_sync()
+        start = time.perf_counter()
+        preds = model.predict_batch([sample["image_path"] for sample in batch])
+        _cuda_sync()
+        batch_elapsed = time.perf_counter() - start
+
+        if len(preds) != len(batch):
+            raise RuntimeError(
+                f"Batch prediction length mismatch: expected {len(batch)}, got {len(preds)}"
+            )
+        per_image_latency = batch_elapsed / len(batch)
+        return [
+            _score_prediction(sample, model, pred, per_image_latency, cfg.normalize_case)
+            for sample, pred in zip(batch, preds)
+        ]
+    except Exception as exc:
+        if not cfg.fallback_on_batch_error:
+            raise
+        _cuda_empty_cache()
+        if len(batch) > 2:
+            mid = len(batch) // 2
+            print(
+                f"[{model.slug}] Batch of {len(batch)} failed ({exc!r}); "
+                f"retrying as {mid} + {len(batch) - mid}."
+            )
+            return _evaluate_batch(batch[:mid], model, cfg) + _evaluate_batch(
+                batch[mid:], model, cfg
+            )
+
+        print(
+            f"[{model.slug}] Batch of {len(batch)} failed ({exc!r}); "
+            "falling back to single-image mode."
+        )
+        return [_evaluate_single_sample(sample, model, cfg.normalize_case) for sample in batch]
+
+
 def evaluate_model(
     model: BaseOCRModel,
     pairs: Sequence[dict[str, str]],
@@ -244,6 +367,7 @@ def evaluate_model(
 ) -> dict[str, Any]:
     """Run zero-shot evaluation on `pairs`, checkpointing each image in O(1) time."""
     cfg = config or EvaluationConfig()
+    batch_size = max(1, int(cfg.batch_size))
     model_dir = cfg.output_root / model.slug
     model_dir.mkdir(parents=True, exist_ok=True)
     results_csv = model_dir / "per_image_results.csv"
@@ -265,52 +389,19 @@ def evaluate_model(
     if pending:
         model.ensure_loaded()
 
-    with results_csv.open("a", encoding="utf-8", newline="") as handle:
+    with (
+        results_csv.open("a", encoding="utf-8", newline="") as handle,
+        _open_progress(len(pending), desc=f"Eval {model.slug}", enabled=cfg.show_progress) as pbar,
+    ):
         writer = csv.DictWriter(handle, fieldnames=RESULT_FIELDNAMES, extrasaction="ignore")
-        for sample in _iter_progress(pending, desc=f"Eval {model.slug}", enabled=cfg.show_progress):
-            row: dict[str, Any] = {
-                **sample,
-                "model_slug": model.slug,
-                "model_id": model.model_id,
-            }
-            try:
-                _cuda_sync()
-                start = time.perf_counter()
-                pred = model.predict(sample["image_path"])
-                _cuda_sync()
-                elapsed = time.perf_counter() - start
-
-                ground_truth = read_gt_transcript(sample["gt_path"])
-                metrics = compute_metrics(
-                    ground_truth,
-                    pred.text,
-                    normalize_case=cfg.normalize_case,
-                )
-                row.update(
-                    {
-                        "status": "ok",
-                        "prediction": pred.text,
-                        "ground_truth": ground_truth,
-                        "latency_sec": elapsed,
-                        "generated_tokens": pred.generated_tokens,
-                        "possibly_truncated": pred.possibly_truncated,
-                        "error": "",
-                        **metrics,
-                    }
-                )
-            except Exception as exc:
-                row.update(
-                    {
-                        "status": "error",
-                        "possibly_truncated": False,
-                        "error": repr(exc),
-                    }
-                )
-                print(f"[{model.slug}] Failure on {sample['category']}/{sample['sample_id']}: {exc!r}")
-
-            rows.append(row)
-            writer.writerow(row)
+        for offset in range(0, len(pending), batch_size):
+            batch = pending[offset : offset + batch_size]
+            batch_rows = _evaluate_batch(batch, model, cfg)
+            for row in batch_rows:
+                rows.append(row)
+                writer.writerow(row)
             handle.flush()
+            pbar.update(len(batch))
 
             if cfg.empty_cache_each_step:
                 _cuda_empty_cache()
@@ -346,6 +437,8 @@ def evaluate_model(
         "max_samples_per_category": cfg.max_samples_per_category,
         "random_seed": cfg.random_seed,
         "normalize_case": cfg.normalize_case,
+        "batch_size": batch_size,
+        "latency_mode": "single_image" if batch_size == 1 else f"amortized_batch_{batch_size}",
         "metric_definition": "Macro means of per-image CER/WER and bag-of-words overlap",
         "model_info": model.get_model_info(),
         "prompt": getattr(model, "prompt", None),

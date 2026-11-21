@@ -124,6 +124,19 @@ class DocTRTests(unittest.TestCase):
             wrapper.unload()
             self.assertFalse(wrapper.is_loaded)
             self.assertIsNone(wrapper._predictor)
+
+            # Verify multi-page batch inference uses one DocumentFile.from_images call.
+            two_pages_result = types.SimpleNamespace(
+                pages=[
+                    _FakePage((1000, 800), [_FakeBlock([_FakeLine([words[3]])])]),
+                    _FakePage((1000, 800), [_FakeBlock([_FakeLine([words[0]])])]),
+                ]
+            )
+            wrapper._predictor = _FakePredictor(two_pages_result)
+            wrapper._is_loaded = True
+            batch_preds = wrapper.predict_batch([Path("p1.jpg"), Path("p2.jpg")])
+            self.assertEqual(wrapper._predictor.last_doc, ["p1.jpg", "p2.jpg"])
+            self.assertEqual([p.text for p in batch_preds], ["Hello", "world"])
         finally:
             self._restore_deps()
 

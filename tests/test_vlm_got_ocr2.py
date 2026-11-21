@@ -41,33 +41,50 @@ class _FakeInputs(dict):
 
 class _FakeProcessor:
     def __init__(self) -> None:
-        self.tokenizer = "fake-tokenizer"
+        self.tokenizer = types.SimpleNamespace(
+            padding_side="right",
+            pad_token=None,
+            pad_token_id=None,
+            eos_token="<|endoftext|>",
+            eos_token_id=151643,
+            unk_token_id=0,
+            convert_tokens_to_ids=lambda tok: 151645 if tok == "<|im_end|>" else 0,
+        )
         self.last_call = None
         self.last_inputs = None
 
-    def __call__(self, image, return_tensors="pt", format=False):
+    def __call__(self, images, return_tensors="pt", format=False, padding=False):
+        batch = len(images) if isinstance(images, list) else 1
         self.last_call = {
-            "image": image,
+            "images": images,
             "return_tensors": return_tensors,
             "format": format,
+            "padding": padding,
         }
-        self.last_inputs = _FakeInputs({"input_ids": _FakeTensor([[11, 22]])})
+        self.last_inputs = _FakeInputs({"input_ids": _FakeTensor([[11, 22]] * batch)})
         return self.last_inputs
 
     def decode(self, tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False):
         return "  GOT plain OCR text  "
 
+    def batch_decode(self, tokens_list, skip_special_tokens=True, clean_up_tokenization_spaces=False):
+        return [f"got_{i}" for i in range(len(tokens_list))]
+
 
 class _FakeModel:
     device = "cuda:0"
 
-    def __init__(self, generated_len: int) -> None:
+    def __init__(self, generated_len: int, rows: list[list[int]] | None = None) -> None:
         self.generated_len = generated_len
+        self.rows = rows
         self.last_kwargs = None
 
     def generate(self, **kwargs):
         self.last_kwargs = kwargs
-        return _FakeTensor([[11, 22] + list(range(self.generated_len))])
+        if self.rows is not None:
+            return _FakeTensor(self.rows)
+        batch = len(kwargs["input_ids"]._data)
+        return _FakeTensor([[11, 22] + list(range(self.generated_len)) for _ in range(batch)])
 
     def parameters(self):
         class _Param:
@@ -128,14 +145,35 @@ class GotOCR2Tests(unittest.TestCase):
             wrapper._is_loaded = True
 
             res = wrapper.predict(Path("page.jpg"))
-            self.assertEqual(res.text, "GOT plain OCR text")
+            self.assertEqual(res.text, "got_0")
             self.assertEqual(res.generated_tokens, 4)
             self.assertTrue(res.possibly_truncated)
             self.assertFalse(wrapper._processor.last_call["format"])
             self.assertEqual(wrapper._processor.last_inputs.moved_to, ("cuda:0", "bf16"))
             self.assertEqual(wrapper._model.last_kwargs["stop_strings"], "<|im_end|>")
-            self.assertEqual(wrapper._model.last_kwargs["tokenizer"], "fake-tokenizer")
+            self.assertIs(wrapper._model.last_kwargs["tokenizer"], wrapper._processor.tokenizer)
+            self.assertEqual(wrapper._processor.tokenizer.padding_side, "left")
             self.assertFalse(wrapper._model.last_kwargs["do_sample"])
+
+            batch_res = wrapper.predict_batch([Path("p1.jpg"), Path("p2.jpg")])
+            self.assertTrue(wrapper._processor.last_call["padding"])
+            self.assertEqual([r.text for r in batch_res], ["got_0", "got_1"])
+            self.assertEqual(wrapper._model.last_kwargs["eos_token_id"], [151643, 151645])
+            self.assertEqual(wrapper._model.last_kwargs["pad_token_id"], 151643)
+
+            # Row 0 terminates early at <|im_end|> (151645) followed by pad 151643; Row 1 hits max_new_tokens=4.
+            wrapper._model = _FakeModel(
+                generated_len=4,
+                rows=[
+                    [11, 22, 7, 151645, 151643, 151643],
+                    [11, 22, 7, 8, 9, 10],
+                ],
+            )
+            mixed = wrapper.predict_batch([Path("short.jpg"), Path("long.jpg")])
+            self.assertEqual(mixed[0].generated_tokens, 2)
+            self.assertFalse(mixed[0].possibly_truncated)
+            self.assertEqual(mixed[1].generated_tokens, 4)
+            self.assertTrue(mixed[1].possibly_truncated)
 
             info = wrapper.get_model_info()
             self.assertEqual(info["slug"], "got_ocr2")

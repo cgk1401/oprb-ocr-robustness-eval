@@ -40,16 +40,26 @@ class _FakeInputs(dict):
 class _FakeProcessor:
     def __init__(self) -> None:
         self.last_messages = None
+        self.tokenizer = types.SimpleNamespace(
+            padding_side="right",
+            pad_token=None,
+            pad_token_id=None,
+            eos_token="<|endoftext|>",
+            eos_token_id=99,
+        )
 
     def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True):
         self.last_messages = messages
         return "<prompt>"
 
     def __call__(self, text, images, padding=True, return_tensors="pt"):
-        return _FakeInputs({"input_ids": _FakeTensor([[10, 20, 30]])})
+        return _FakeInputs({"input_ids": _FakeTensor([[10, 20, 30]] * len(images))})
 
     def decode(self, tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False):
         return "  Transcribed text  "
+
+    def batch_decode(self, tokens_list, skip_special_tokens=True, clean_up_tokenization_spaces=False):
+        return [f"text_{i}" for i in range(len(tokens_list))]
 
 
 class _FakeModel:
@@ -61,8 +71,9 @@ class _FakeModel:
 
     def generate(self, **kwargs):
         self.last_kwargs = kwargs
+        batch = len(kwargs["input_ids"]._data)
         # Prompt length is 3, followed by `generated_len` new tokens.
-        return _FakeTensor([[10, 20, 30] + list(range(self.generated_len))])
+        return _FakeTensor([[10, 20, 30] + list(range(self.generated_len)) for _ in range(batch)])
 
     def parameters(self):
         class _Param:
@@ -124,11 +135,15 @@ class Qwen25VLTests(unittest.TestCase):
             wrapper._is_loaded = True
 
             result = wrapper.predict(Path("dummy.jpg"))
-            self.assertEqual(result.text, "Transcribed text")
+            self.assertEqual(result.text, "text_0")
             self.assertEqual(result.generated_tokens, 5)
             self.assertTrue(result.possibly_truncated)
+            self.assertEqual(wrapper._processor.tokenizer.padding_side, "left")
             self.assertFalse(wrapper._model.last_kwargs["do_sample"])
             self.assertEqual(wrapper._model.last_kwargs["max_new_tokens"], 5)
+
+            batch_res = wrapper.predict_batch([Path("a.jpg"), Path("b.jpg")])
+            self.assertEqual([r.text for r in batch_res], ["text_0", "text_1"])
 
             info = wrapper.get_model_info()
             self.assertEqual(info["slug"], "qwen25_vl_3b")

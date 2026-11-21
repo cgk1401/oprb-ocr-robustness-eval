@@ -225,6 +225,128 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(done, {("nontext", "Sim__11.tar_large_doc")})
             self.assertEqual(len(kept[0]["ground_truth"]), len(huge_gt))
 
+    @patch("src.runner.compute_metrics", side_effect=_fake_compute_metrics)
+    def test_evaluate_model_batch_and_fallback_on_error(self, _mock_metrics) -> None:
+        class _BatchModel(BaseOCRModel):
+            slug = "batch_stub"
+            model_id = "local/batch-stub"
+            category = "VLM"
+            precision = "bfloat16"
+
+            def __init__(self, fail_batch: bool = False) -> None:
+                super().__init__()
+                self.fail_batch = fail_batch
+                self.batch_calls: list[int] = []
+                self.single_calls: list[str] = []
+
+            def load(self) -> None:
+                pass
+
+            def predict(self, image_path: str | Path) -> PredictionResult:
+                stem = Path(image_path).stem
+                self.single_calls.append(stem)
+                if stem == "ink__high__2":
+                    raise RuntimeError("Corrupted image")
+                return PredictionResult(text="hello world", generated_tokens=2)
+
+            def predict_batch(self, image_paths):
+                self.batch_calls.append(len(image_paths))
+                if self.fail_batch:
+                    raise RuntimeError("CUDA out of memory")
+                return [
+                    PredictionResult(text="hello world", generated_tokens=2)
+                    for _ in image_paths
+                ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            data_dir = tmp_dir / "data"
+            pairs = [
+                _create_mock_pair(data_dir, "text", "ink__low__1", "hello world"),
+                _create_mock_pair(data_dir, "text", "ink__high__2", "hello world"),
+                _create_mock_pair(data_dir, "nontext", "dust__low__3", "hello world"),
+            ]
+
+            ok_model = _BatchModel(fail_batch=False)
+            ok_cfg = EvaluationConfig(
+                output_root=tmp_dir / "out_ok",
+                batch_size=2,
+                empty_cache_each_step=False,
+                show_progress=False,
+            )
+            ok_summary = evaluate_model(ok_model, pairs, ok_cfg)
+            self.assertEqual(ok_model.batch_calls, [2])
+            self.assertEqual(ok_model.single_calls, ["dust__low__3"])
+            self.assertEqual(ok_summary["overall"]["n_success"], 3)
+            run_cfg = json.loads(
+                (Path(ok_summary["model_dir"]) / "run_config.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(run_cfg["batch_size"], 2)
+            self.assertEqual(run_cfg["latency_mode"], "amortized_batch_2")
+
+            fb_model = _BatchModel(fail_batch=True)
+            fb_cfg = EvaluationConfig(
+                output_root=tmp_dir / "out_fb",
+                batch_size=2,
+                fallback_on_batch_error=True,
+                empty_cache_each_step=False,
+                show_progress=False,
+            )
+            fb_summary = evaluate_model(fb_model, pairs, fb_cfg)
+            self.assertEqual(fb_model.batch_calls, [2])
+            self.assertEqual(fb_model.single_calls, ["ink__low__1", "ink__high__2", "dust__low__3"])
+            self.assertEqual(fb_summary["overall"]["n_success"], 2)
+            self.assertEqual(fb_summary["overall"]["n_errors"], 1)
+
+    @patch("src.runner.compute_metrics", side_effect=_fake_compute_metrics)
+    def test_evaluate_model_halves_large_batch_before_single_fallback(self, _mock_metrics) -> None:
+        class _HalvingModel(BaseOCRModel):
+            slug = "halve_stub"
+            model_id = "local/halve-stub"
+            category = "VLM"
+            precision = "bfloat16"
+
+            def __init__(self) -> None:
+                super().__init__()
+                self.batch_calls: list[int] = []
+                self.single_calls: list[str] = []
+
+            def load(self) -> None:
+                pass
+
+            def predict(self, image_path: str | Path) -> PredictionResult:
+                self.single_calls.append(Path(image_path).stem)
+                return PredictionResult(text="hello world", generated_tokens=2)
+
+            def predict_batch(self, image_paths):
+                self.batch_calls.append(len(image_paths))
+                if len(image_paths) >= 4:
+                    raise RuntimeError("CUDA out of memory")
+                return [
+                    PredictionResult(text="hello world", generated_tokens=2)
+                    for _ in image_paths
+                ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            data_dir = tmp_dir / "data"
+            pairs = [
+                _create_mock_pair(data_dir, "text", f"ink__low__{i}", "hello world")
+                for i in range(4)
+            ]
+            model = _HalvingModel()
+            cfg = EvaluationConfig(
+                output_root=tmp_dir / "out_halve",
+                batch_size=4,
+                fallback_on_batch_error=True,
+                empty_cache_each_step=False,
+                show_progress=False,
+            )
+            summary = evaluate_model(model, pairs, cfg)
+            self.assertEqual(model.batch_calls, [4, 2, 2])
+            self.assertEqual(model.single_calls, [])
+            self.assertEqual(summary["overall"]["n_success"], 4)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

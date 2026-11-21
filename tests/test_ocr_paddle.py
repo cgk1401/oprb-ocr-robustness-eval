@@ -65,6 +65,13 @@ class PaddleOCRTests(unittest.TestCase):
         self.assertEqual(info["slug"], "paddleocr")
         self.assertEqual(info["paddleocr_api"], "3.x")
 
+        # Verify v3 predict_batch forwards list of image paths in one call.
+        batch_payload = [payload[0], payload[0]]
+        wrapper._ocr = _FakePaddleV3(batch_payload)
+        batch_preds = wrapper.predict_batch([Path("p1.jpg"), Path("p2.jpg")])
+        self.assertEqual(wrapper._ocr.last_input, ["p1.jpg", "p2.jpg"])
+        self.assertEqual([p.text for p in batch_preds], ["Hello world Next line", "Hello world Next line"])
+
     def test_v2_predict_parses_nested_list_format(self) -> None:
         payload = [
             [

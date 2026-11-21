@@ -32,7 +32,8 @@ Zero-shot evaluation pipeline comparing lightweight **Vision-Language Models (VL
 │   ├── ocr_easyocr.py
 │   └── ocr_paddle.py
 ├── scripts/
-│   └── run_eval.py         # Unified CLI & lazy model factory
+│   ├── run_eval.py         # Unified CLI & lazy model factory
+│   └── run_all.py          # Sequential multi-model runner (Environment 1)
 └── tests/                  # Unit tests (python -m unittest discover -s tests -v)
 ```
 
@@ -108,20 +109,51 @@ for slug, folder in [('doctr', 'results_smoke'), ('qwen25_vl_3b', 'results_smoke
 
 ### 4. Full 9,000-Image Evaluation (Environment 1)
 
-Run faster OCR models first, then VLMs. Adding `--zip-results` creates `results/<slug>.zip` for easy download:
+Run all Environment 1 models sequentially with one command (high-VRAM defaults: `doctr=32`, `easyocr=1` with `reco_batch_size=64`, `internvl3_1b=24`, `got_ocr2=24`, `qwen25_vl_3b=16` in `bfloat16`; automatically halves batch size on OOM, resumes existing `results/`, and zips each model on completion).
+
+> Note: Omitting `--no-download` is safe in both cases — if `/tmp/oprb_test` already has all 6,000 + 3,000 files, the runner prints `Reuse ...` and skips downloading; if `/tmp/` was cleared in a new session, it re-downloads automatically.
+
+```bash
+# Optional: wipe old results first if starting completely fresh
+rm -rf results
+python -m src.dataset_stats --download --output-dir results
+
+# Run all 5 Environment 1 models sequentially (doctr -> easyocr -> internvl3_1b -> got_ocr2 -> qwen25_vl_3b)
+python scripts/run_all.py
+
+# Or run only a specific subset of models:
+python scripts/run_all.py --models easyocr internvl3_1b got_ocr2 qwen25_vl_3b
+
+# Optional: override batch sizes on the fly (e.g., push VLM batch sizes higher if VRAM allows)
+python scripts/run_all.py --batch-override internvl3_1b=32 got_ocr2=32 qwen25_vl_3b=24
+```
+
+Or run models individually with `scripts/run_eval.py`:
 
 ```bash
 # PyTorch OCR models
-python scripts/run_eval.py --model doctr --no-download --zip-results
-python scripts/run_eval.py --model easyocr --no-download --zip-results
+python scripts/run_eval.py --model doctr --batch-size 32 --zip-results
+python scripts/run_eval.py --model easyocr --reco-batch-size 64 --zip-results
 
-# VLMs
-python scripts/run_eval.py --model got_ocr2 --no-download --zip-results
-python scripts/run_eval.py --model internvl3_1b --no-download --zip-results
-python scripts/run_eval.py --model qwen25_vl_3b --no-4bit --no-download --zip-results
+# VLMs (bfloat16 + batched inference; automatically halves/falls back if any batch OOMs)
+python scripts/run_eval.py --model internvl3_1b --batch-size 24 --zip-results
+python scripts/run_eval.py --model got_ocr2 --batch-size 24 --zip-results
+python scripts/run_eval.py --model qwen25_vl_3b --no-4bit --batch-size 16 --zip-results
 ```
 
-> **Resume / Restart:** Progress is saved per image to `results/<slug>/per_image_results.csv`. If a session stops early, re-run the **exact same command** to resume from the last finished image and retry any failed rows. Pass `--no-resume` only if you want to overwrite previous results and start from 0.
+#### Continuing / Resuming Across Molab 12-Hour Sessions
+
+Because running all 5 models across 9,000 images exceeds a single 12-hour Molab session:
+
+1. **Before a session ends (or as models finish):** download completed `results/*.zip` and `results/dataset_*` to your local machine.
+2. **When starting a new Molab session:**
+   - `/tmp/venv_main`, `/tmp/oprb_test`, and `/tmp/oprb_cache` are cleared on session shutdown, while small files in `results/` (`< 1 GB`) remain in the workspace (if `results/` was cleared, re-upload the incomplete `results/<model>/per_image_results.csv`).
+   - Re-run **Step 1** (`python -m venv --system-site-packages /tmp/venv_main` + `pip install ...`) and activate `/tmp/venv_main`.
+   - Re-run **`python scripts/run_all.py`** (do **not** pass `--no-download` and do **not** pass `--no-resume`). It automatically re-downloads `/tmp/oprb_test`, skips completed models/images in `results/`, and continues from the exact unfinished sample.
+   - Alternatively, pass `--models got_ocr2 qwen25_vl_3b` to run only the remaining models.
+
+> **Smoke-testing Queue First:** Test the full queue end-to-end on 4 pages/category before launching 9,000:
+> `python scripts/run_all.py --max-samples 4 --no-download --output-dir results_smoke_all`
 
 ---
 
@@ -141,7 +173,7 @@ pip install paddlepaddle-gpu paddleocr "jiwer>=3.0" "huggingface_hub>=0.30" tqdm
 python scripts/run_eval.py --model paddleocr --max-samples 5 --no-download --output-dir results_smoke
 
 # Full 9,000 images
-python scripts/run_eval.py --model paddleocr --no-download --zip-results
+python scripts/run_eval.py --model paddleocr --batch-size 8 --reco-batch-size 32 --no-download --zip-results
 ```
 
 *(If `paddlepaddle-gpu` does not match the container CUDA version, install the matching PaddlePaddle wheel or CPU package `paddlepaddle` as fallback.)*
@@ -168,6 +200,8 @@ Before closing the session, download these lightweight files to your local machi
 - `--no-resume`: discard prior checkpoint rows and evaluate from scratch
 - `--no-retry-errors`: skip previously failed rows when resuming
 - `--no-4bit`: run `qwen25_vl_3b` in `bfloat16` instead of 4-bit NF4
+- `--batch-size N`: pages processed per batch for VLMs, `doctr`, and `paddleocr` v3 (default: `1`)
+- `--reco-batch-size N`: internal text-crop recognition batch size for `easyocr` (default: `64`) and `paddleocr` (default: `32`)
 - `--max-new-tokens N`: override VLM generation token limit (default: `2048`)
 - `--formatted`: enable Markdown/LaTeX mode on `got_ocr2` (default: plain text)
 - `--min-confidence FLOAT`: confidence threshold for OCR boxes (default: `0.0`)

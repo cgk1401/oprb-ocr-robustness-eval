@@ -55,9 +55,23 @@ class RunEvalTests(unittest.TestCase):
             build_model("nonexistent_model")
 
     def test_parse_args_defaults_and_flags(self) -> None:
-        args = parse_args(["--model", "doctr", "--max-samples", "10", "--zip-results"])
+        args = parse_args(
+            [
+                "--model",
+                "doctr",
+                "--max-samples",
+                "10",
+                "--batch-size",
+                "8",
+                "--reco-batch-size",
+                "64",
+                "--zip-results",
+            ]
+        )
         self.assertEqual(args.model, "doctr")
         self.assertEqual(args.max_samples, 10)
+        self.assertEqual(args.batch_size, 8)
+        self.assertEqual(args.reco_batch_size, 64)
         self.assertTrue(args.zip_results)
         self.assertFalse(args.no_download)
 

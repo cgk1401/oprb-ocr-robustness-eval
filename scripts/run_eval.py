@@ -84,6 +84,7 @@ def run_model_evaluation(
     max_samples_per_category: int | None = None,
     random_seed: int = 42,
     normalize_case: bool = True,
+    batch_size: int = 1,
     resume: bool = True,
     retry_errors: bool = True,
     empty_cache_each_step: bool | None = None,
@@ -118,6 +119,7 @@ def run_model_evaluation(
         max_samples_per_category=max_samples_per_category,
         random_seed=random_seed,
         normalize_case=normalize_case,
+        batch_size=batch_size,
         resume=resume,
         retry_errors=retry_errors,
         empty_cache_each_step=clear_cuda,
@@ -172,6 +174,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Do not re-run previously errored samples when resuming.",
     )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=1,
+        help="Pages per batch (for VLMs, docTR, and PaddleOCR v3).",
+    )
+    parser.add_argument(
+        "--reco-batch-size",
+        type=int,
+        default=None,
+        help="Internal text-crop batch size for EasyOCR/PaddleOCR recognition.",
+    )
     parser.add_argument("--max-new-tokens", type=int, default=None)
     parser.add_argument(
         "--no-4bit",
@@ -195,6 +209,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "max_new_tokens": args.max_new_tokens,
         "min_confidence": args.min_confidence,
         "ocr_version": args.ocr_version,
+        "reco_batch_size": args.reco_batch_size,
     }
     if args.no_4bit:
         model_options["use_4bit"] = False
@@ -210,6 +225,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         download=not args.no_download,
         max_samples_per_category=args.max_samples,
         random_seed=args.seed,
+        batch_size=args.batch_size,
         resume=not args.no_resume,
         retry_errors=not args.no_retry_errors,
         zip_results=args.zip_results,

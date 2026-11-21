@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from models.base import (
     BaseOCRModel,
@@ -67,52 +67,67 @@ class DocTRModel(BaseOCRModel):
         self._predictor = predictor.to(device).eval()
         self._device = device
 
-    def _extract_boxes(self, result: Any) -> list[TextBox]:
-        """Convert docTR normalized `[0, 1]` word geometries into pixel-space TextBoxes."""
+    def _extract_page_boxes(self, page: Any) -> list[TextBox]:
+        """Convert one docTR page's normalized `[0, 1]` word geometries into pixel-space TextBoxes."""
         boxes: list[TextBox] = []
-        for page in getattr(result, "pages", ()):
-            img_h, img_w = page.dimensions
-            for block in page.blocks:
-                for line in block.lines:
-                    for word in line.words:
-                        conf = float(getattr(word, "confidence", 1.0))
-                        if conf < self.min_confidence:
-                            continue
-                        text = str(getattr(word, "value", "")).strip()
-                        if not text:
-                            continue
-                        nx1, ny1, nx2, ny2 = normalize_bbox(word.geometry)
-                        # Scale normalized coordinates to pixels so line-clustering tolerance holds.
-                        boxes.append(
-                            TextBox(
-                                x_min=nx1 * img_w,
-                                y_min=ny1 * img_h,
-                                x_max=nx2 * img_w,
-                                y_max=ny2 * img_h,
-                                text=text,
-                                confidence=conf,
-                            )
+        img_h, img_w = page.dimensions
+        for block in page.blocks:
+            for line in block.lines:
+                for word in line.words:
+                    conf = float(getattr(word, "confidence", 1.0))
+                    if conf < self.min_confidence:
+                        continue
+                    text = str(getattr(word, "value", "")).strip()
+                    if not text:
+                        continue
+                    nx1, ny1, nx2, ny2 = normalize_bbox(word.geometry)
+                    # Scale normalized coordinates to pixels so line-clustering tolerance holds.
+                    boxes.append(
+                        TextBox(
+                            x_min=nx1 * img_w,
+                            y_min=ny1 * img_h,
+                            x_max=nx2 * img_w,
+                            y_max=ny2 * img_h,
+                            text=text,
+                            confidence=conf,
                         )
+                    )
         return boxes
 
-    def predict(self, image_path: str | Path) -> PredictionResult:
-        """Detect and recognize words in `image_path`, sorted in reading order."""
+    def predict_batch(self, image_paths: Sequence[str | Path]) -> list[PredictionResult]:
+        """Detect and recognize words across a batch of pages using docTR."""
+        if not image_paths:
+            return []
         self.ensure_loaded()
         import torch
         from doctr.io import DocumentFile
 
-        doc = DocumentFile.from_images([str(image_path)])
+        doc = DocumentFile.from_images([str(p) for p in image_paths])
         with torch.inference_mode():
             result = self._predictor(doc)
 
-        boxes = self._extract_boxes(result)
-        text = join_ocr_boxes(boxes)
-        return PredictionResult(
-            text=text,
-            generated_tokens=None,
-            possibly_truncated=False,
-            extra={"num_boxes": len(boxes)},
-        )
+        pages = list(getattr(result, "pages", ()))
+        if len(pages) != len(image_paths):
+            raise RuntimeError(
+                f"docTR batch size mismatch: expected {len(image_paths)} pages, got {len(pages)}"
+            )
+
+        outputs: list[PredictionResult] = []
+        for page in pages:
+            boxes = self._extract_page_boxes(page)
+            outputs.append(
+                PredictionResult(
+                    text=join_ocr_boxes(boxes),
+                    generated_tokens=None,
+                    possibly_truncated=False,
+                    extra={"num_boxes": len(boxes)},
+                )
+            )
+        return outputs
+
+    def predict(self, image_path: str | Path) -> PredictionResult:
+        """Detect and recognize words in `image_path`, sorted in reading order."""
+        return self.predict_batch([image_path])[0]
 
     def unload(self) -> None:
         self._predictor = None

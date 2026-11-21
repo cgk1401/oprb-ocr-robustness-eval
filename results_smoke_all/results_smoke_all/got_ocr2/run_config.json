@@ -1,0 +1,44 @@
+{
+  "dataset": "kpurkayastha/OPRB",
+  "split": "test",
+  "categories": [
+    "text",
+    "nontext"
+  ],
+  "no_finetuning": true,
+  "max_samples_per_category": 4,
+  "random_seed": 42,
+  "normalize_case": true,
+  "batch_size": 24,
+  "latency_mode": "amortized_batch_24",
+  "metric_definition": "Macro means of per-image CER/WER and bag-of-words overlap",
+  "model_info": {
+    "slug": "got_ocr2",
+    "model_id": "stepfun-ai/GOT-OCR-2.0-hf",
+    "category": "VLM",
+    "precision": "bfloat16",
+    "max_new_tokens": 2048,
+    "max_image_pixels": null,
+    "formatted": false,
+    "num_parameters": 560528640
+  },
+  "prompt": "got-ocr2(format=False)",
+  "runtime": {
+    "python_version": "3.13.11",
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "torch_version": "2.11.0+cu130",
+    "transformers_version": "4.57.6",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  },
+  "metrics": {
+    "mean_cer": 0.508227317644088,
+    "mean_wer": 0.5035752390983771,
+    "mean_token_precision": 0.880597776407458,
+    "mean_token_recall": 0.5428535573738095,
+    "mean_token_f1": 0.6366449324042673,
+    "mean_latency_sec": 2.5602058656249937,
+    "n_success": 8,
+    "n_errors": 0,
+    "n_possibly_truncated": 1
+  }
+}

@@ -132,6 +132,139 @@ def select_torch_dtype(torch_mod: Any) -> tuple[Any, str]:
     return torch_mod.float16, "float16"
 
 
+def load_rgb_images(image_paths: Sequence[str | Path]) -> list[Any]:
+    """Load one or more images into RGB PIL Images while closing file handles promptly."""
+    from PIL import Image
+
+    images: list[Any] = []
+    for path in image_paths:
+        with Image.open(path) as im:
+            images.append(im.convert("RGB"))
+    return images
+
+
+def configure_left_padding(processor: Any, model: Any = None) -> int | None:
+    """Enforce left-padding on decoder-only VLM tokenizers for batched generation."""
+    tokenizer = getattr(processor, "tokenizer", processor)
+    if tokenizer is None:
+        return None
+    if hasattr(tokenizer, "padding_side"):
+        tokenizer.padding_side = "left"
+
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_id is None and getattr(tokenizer, "eos_token", None) is not None:
+        tokenizer.pad_token = tokenizer.eos_token
+        pad_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_id is None:
+        pad_id = getattr(tokenizer, "eos_token_id", None)
+
+    if model is not None and pad_id is not None:
+        cfg = getattr(model, "config", None)
+        if cfg is not None and getattr(cfg, "pad_token_id", None) is None:
+            cfg.pad_token_id = pad_id
+
+    return int(pad_id) if isinstance(pad_id, int) else None
+
+
+def collect_stop_token_ids(processor: Any, model: Any = None) -> tuple[set[int], int | None]:
+    """Collect EOS token IDs and pad token ID for trimming batched VLM outputs."""
+    tokenizer = getattr(processor, "tokenizer", processor)
+    eos_ids: set[int] = set()
+    sources = [
+        getattr(tokenizer, "eos_token_id", None),
+        getattr(getattr(model, "generation_config", None), "eos_token_id", None),
+    ]
+    for src in sources:
+        if isinstance(src, int):
+            eos_ids.add(src)
+        elif isinstance(src, (list, tuple, set)):
+            eos_ids.update(int(x) for x in src if isinstance(x, int))
+
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    if not isinstance(pad_id, int):
+        pad_id = None
+    return eos_ids, pad_id
+
+
+def _row_to_int_list(row_slice: Any) -> list[int]:
+    if hasattr(row_slice, "tolist"):
+        return [int(x) for x in row_slice.tolist()]
+    if hasattr(row_slice, "_data"):
+        return [int(x) for x in row_slice._data]
+    return [int(x) for x in row_slice]
+
+
+def _effective_generated_length(
+    seq_ids: Sequence[int],
+    eos_ids: set[int],
+    pad_id: int | None,
+) -> int:
+    """Count generated tokens up to the first EOS (inclusive) or pad-only token."""
+    if not eos_ids and pad_id is None:
+        return len(seq_ids)
+
+    for idx, tok in enumerate(seq_ids):
+        if tok in eos_ids:
+            return idx + 1
+        if pad_id is not None and tok == pad_id:
+            return idx
+    return len(seq_ids)
+
+
+def extract_vlm_batch_predictions(
+    decoder: Any,
+    output_ids: Any,
+    prompt_len: int,
+    max_new_tokens: int,
+    eos_token_ids: set[int] | None = None,
+    pad_token_id: int | None = None,
+) -> list[PredictionResult]:
+    """Slice and decode batched VLM outputs, trimming per-row trailing pads."""
+    batch_size = int(output_ids.shape[0])
+    eos_ids = eos_token_ids or set()
+    trimmed_slices: list[Any] = []
+    lengths: list[int] = []
+
+    for row_idx in range(batch_size):
+        row_slice = output_ids[row_idx, prompt_len:]
+        seq_ids = _row_to_int_list(row_slice)
+        real_len = _effective_generated_length(seq_ids, eos_ids, pad_token_id)
+        lengths.append(real_len)
+        if real_len < len(seq_ids):
+            try:
+                trimmed_slices.append(row_slice[:real_len])
+                continue
+            except TypeError:
+                pass
+        trimmed_slices.append(row_slice)
+
+    batch_decode_fn = getattr(decoder, "batch_decode", None)
+    if callable(batch_decode_fn):
+        decoded = batch_decode_fn(
+            trimmed_slices,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
+        )
+    else:
+        decoded = [
+            decoder.decode(
+                slc,
+                skip_special_tokens=True,
+                clean_up_tokenization_spaces=False,
+            )
+            for slc in trimmed_slices
+        ]
+
+    return [
+        PredictionResult(
+            text=str(text).strip(),
+            generated_tokens=gen_len,
+            possibly_truncated=gen_len >= max_new_tokens,
+        )
+        for text, gen_len in zip(decoded, lengths)
+    ]
+
+
 def extract_vlm_prediction(
     decoder: Any,
     output_ids: Any,
@@ -139,18 +272,12 @@ def extract_vlm_prediction(
     max_new_tokens: int,
 ) -> PredictionResult:
     """Slice newly generated tokens beyond the prompt and decode into a PredictionResult."""
-    new_tokens = output_ids[0, prompt_len:]
-    text = decoder.decode(
-        new_tokens,
-        skip_special_tokens=True,
-        clean_up_tokenization_spaces=False,
-    ).strip()
-    generated_tokens = int(new_tokens.numel())
-    return PredictionResult(
-        text=text,
-        generated_tokens=generated_tokens,
-        possibly_truncated=generated_tokens >= max_new_tokens,
-    )
+    return extract_vlm_batch_predictions(
+        decoder=decoder,
+        output_ids=output_ids,
+        prompt_len=prompt_len,
+        max_new_tokens=max_new_tokens,
+    )[0]
 
 
 class BaseOCRModel(ABC):
@@ -177,6 +304,10 @@ class BaseOCRModel(ABC):
     @abstractmethod
     def predict(self, image_path: str | Path) -> PredictionResult:
         """Run zero-shot inference on one image without exposing any GT data."""
+
+    def predict_batch(self, image_paths: Sequence[str | Path]) -> list[PredictionResult]:
+        """Run zero-shot inference on a batch of images (defaults to sequential `predict`)."""
+        return [self.predict(path) for path in image_paths]
 
     def ensure_loaded(self) -> None:
         """Load weights lazily if `load()` has not been called yet."""
