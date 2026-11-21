@@ -79,16 +79,12 @@ python -m src.dataset_stats --download --output-dir results
 
 ---
 
-### 3. Smoke Test (5 samples per category = 10 pages)
+### 3. Smoke Test (4 samples per category = 8 pages)
 
-Always smoke test into a separate `results_smoke*` folder first so `results/` stays clean for the full 9,000-image benchmark:
+Run a quick end-to-end smoke test into a separate `results_smoke/` folder first so `results/` stays clean for the full 9,000-image benchmark:
 
 ```bash
-python scripts/run_eval.py --model doctr --max-samples 5 --no-download --output-dir results_smoke
-python scripts/run_eval.py --model easyocr --max-samples 5 --no-download --output-dir results_smoke
-python scripts/run_eval.py --model got_ocr2 --max-samples 5 --no-download --output-dir results_smoke
-python scripts/run_eval.py --model internvl3_1b --max-samples 5 --no-download --output-dir results_smoke
-python scripts/run_eval.py --model qwen25_vl_3b --no-4bit --max-samples 5 --no-download --output-dir results_smoke_bf16
+python scripts/run_all.py --max-samples 4 --output-dir results_smoke
 ```
 
 Quickly inspect sample predictions and truncation flags:
@@ -96,8 +92,8 @@ Quickly inspect sample predictions and truncation flags:
 ```bash
 python -c "
 import csv
-for slug, folder in [('doctr', 'results_smoke'), ('qwen25_vl_3b', 'results_smoke_bf16')]:
-    rows = list(csv.DictReader(open(f'{folder}/{slug}/per_image_results.csv')))
+for slug in ['doctr', 'easyocr', 'internvl3_1b', 'got_ocr2', 'qwen25_vl_3b']:
+    rows = list(csv.DictReader(open(f'results_smoke/{slug}/per_image_results.csv')))
     print('===', slug, '===')
     for r in rows[:2]:
         print(r['sample_id'], '| WER:', round(float(r['wer']), 3), '| F1:', round(float(r['token_f1']), 3), '| trunc:', r['possibly_truncated'])
@@ -109,26 +105,25 @@ for slug, folder in [('doctr', 'results_smoke'), ('qwen25_vl_3b', 'results_smoke
 
 ### 4. Full 9,000-Image Evaluation (Environment 1)
 
-Run all Environment 1 models sequentially with one command (high-VRAM defaults: `doctr=32`, `easyocr=1` with `reco_batch_size=64`, `internvl3_1b=24`, `got_ocr2=24`, `qwen25_vl_3b=16` in `bfloat16`; automatically halves batch size on OOM, resumes existing `results/`, and zips each model on completion).
+Run all 5 Environment 1 models sequentially (`doctr -> easyocr -> internvl3_1b -> got_ocr2 -> qwen25_vl_3b`) with high-VRAM defaults (`doctr=32`, `easyocr=1` with `reco_batch_size=64`, `internvl3_1b=24`, `got_ocr2=24`, `qwen25_vl_3b=16` in `bfloat16`; automatically halves batch size on OOM, resumes existing `results/`, and zips each model on completion):
 
-> Note: Omitting `--no-download` is safe in both cases — if `/tmp/oprb_test` already has all 6,000 + 3,000 files, the runner prints `Reuse ...` and skips downloading; if `/tmp/` was cleared in a new session, it re-downloads automatically.
+> Note: Keeping `--no-download` omitted is safe in any session — if `/tmp/oprb_test` already has all 6,000 + 3,000 files, the runner prints `Reuse ...` and skips downloading; if `/tmp/` was cleared in a new session, it downloads automatically.
 
 ```bash
-# Optional: wipe old results first if starting completely fresh
-rm -rf results
-python -m src.dataset_stats --download --output-dir results
-
-# Run all 5 Environment 1 models sequentially (doctr -> easyocr -> internvl3_1b -> got_ocr2 -> qwen25_vl_3b)
+# Run all 5 Environment 1 models sequentially
 python scripts/run_all.py
 
-# Or run only a specific subset of models:
-python scripts/run_all.py --models easyocr internvl3_1b got_ocr2 qwen25_vl_3b
+# Or run a subset of models (recommended across Molab 12-hour sessions)
+python scripts/run_all.py --models doctr easyocr
+python scripts/run_all.py --models internvl3_1b
+python scripts/run_all.py --models got_ocr2
+python scripts/run_all.py --models qwen25_vl_3b
 
-# Optional: override batch sizes on the fly (e.g., push VLM batch sizes higher if VRAM allows)
+# Optional: override batch sizes on the fly
 python scripts/run_all.py --batch-override internvl3_1b=32 got_ocr2=32 qwen25_vl_3b=24
 ```
 
-Or run models individually with `scripts/run_eval.py`:
+Or run individual models directly with `scripts/run_eval.py`:
 
 ```bash
 # PyTorch OCR models
@@ -143,17 +138,13 @@ python scripts/run_eval.py --model qwen25_vl_3b --no-4bit --batch-size 16 --zip-
 
 #### Continuing / Resuming Across Molab 12-Hour Sessions
 
-Because running all 5 models across 9,000 images exceeds a single 12-hour Molab session:
+Because evaluating all models across 9,000 images exceeds a single 12-hour Molab session:
 
-1. **Before a session ends (or as models finish):** download completed `results/*.zip` and `results/dataset_*` to your local machine.
+1. **Before a session ends (or as each model finishes):** download completed `results/*.zip` and `results/dataset_*` to your local machine.
 2. **When starting a new Molab session:**
-   - `/tmp/venv_main`, `/tmp/oprb_test`, and `/tmp/oprb_cache` are cleared on session shutdown, while small files in `results/` (`< 1 GB`) remain in the workspace (if `results/` was cleared, re-upload the incomplete `results/<model>/per_image_results.csv`).
+   - `/tmp/venv_main`, `/tmp/oprb_test`, and `/tmp/oprb_cache` are cleared on session shutdown, while small files in `results/` (`< 1 GB`) remain in the workspace (if `results/` was cleared, re-upload any incomplete `results/<model>/per_image_results.csv`).
    - Re-run **Step 1** (`python -m venv --system-site-packages /tmp/venv_main` + `pip install ...`) and activate `/tmp/venv_main`.
-   - Re-run **`python scripts/run_all.py`** (do **not** pass `--no-download` and do **not** pass `--no-resume`). It automatically re-downloads `/tmp/oprb_test`, skips completed models/images in `results/`, and continues from the exact unfinished sample.
-   - Alternatively, pass `--models got_ocr2 qwen25_vl_3b` to run only the remaining models.
-
-> **Smoke-testing Queue First:** Test the full queue end-to-end on 4 pages/category before launching 9,000:
-> `python scripts/run_all.py --max-samples 4 --no-download --output-dir results_smoke_all`
+   - Re-run `python scripts/run_all.py --models <remaining_models>` (or `python scripts/run_all.py` without `--no-download` and `--no-resume`) to automatically re-download `/tmp/oprb_test`, skip finished samples, and resume from the exact unfinished page.
 
 ---
 
@@ -162,7 +153,7 @@ Because running all 5 models across 9,000 images exceeds a single 12-hour Molab 
 Use a clean virtualenv without `--system-site-packages` so `paddlepaddle` / `paddleocr` never conflicts with `transformers`:
 
 ```bash
-deactivate
+deactivate 2>/dev/null || true   # Exit /tmp/venv_main if currently active
 python -m venv /tmp/venv_paddle
 source /tmp/venv_paddle/bin/activate
 
@@ -170,10 +161,10 @@ pip install -U pip
 pip install paddlepaddle-gpu paddleocr "jiwer>=3.0" "huggingface_hub>=0.30" tqdm Pillow
 
 # Smoke test
-python scripts/run_eval.py --model paddleocr --max-samples 5 --no-download --output-dir results_smoke
+python scripts/run_eval.py --model paddleocr --max-samples 4 --output-dir results_smoke
 
 # Full 9,000 images
-python scripts/run_eval.py --model paddleocr --batch-size 8 --reco-batch-size 32 --no-download --zip-results
+python scripts/run_eval.py --model paddleocr --batch-size 8 --reco-batch-size 32 --zip-results
 ```
 
 *(If `paddlepaddle-gpu` does not match the container CUDA version, install the matching PaddlePaddle wheel or CPU package `paddlepaddle` as fallback.)*
