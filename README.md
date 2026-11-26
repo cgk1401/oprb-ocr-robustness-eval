@@ -4,14 +4,14 @@ Zero-shot evaluation pipeline comparing lightweight **Vision-Language Models (VL
 
 ## Models Included
 
-| Slug (`--model`) | Category | Model / Pipeline | Notes |
-|---|---|---|---|
-| `qwen25_vl_3b` | VLM | `Qwen/Qwen2.5-VL-3B-Instruct` | 4-bit NF4 by default; pass `--no-4bit` for `bfloat16` (much faster on high-VRAM GPUs) |
-| `internvl3_1b` | VLM | `OpenGVLab/InternVL3-1B-hf` | Native `transformers` support (~1.1B params) |
-| `got_ocr2` | VLM | `stepfun-ai/GOT-OCR-2.0-hf` | Plain-text OCR mode (`format=False`) by default |
-| `doctr` | OCR | `docTR` (`db_resnet50` + `crnn_vgg16_bn`) | PyTorch two-stage document OCR |
-| `easyocr` | OCR | `EasyOCR` (`CRAFT` + `CRNN`) | PyTorch two-stage OCR |
-| `paddleocr` | OCR | `PaddleOCR` (`PP-OCRv5` / `PP-OCRv4`) | Run in an isolated virtualenv to avoid dependency conflicts |
+| Slug (`--model`) | Category | Model / Pipeline                                | Notes                                                                                     |
+| ------------------ | -------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `qwen25_vl_3b`   | VLM      | `Qwen/Qwen2.5-VL-3B-Instruct`                 | 4-bit NF4 by default; pass `--no-4bit` for `bfloat16` (much faster on high-VRAM GPUs) |
+| `internvl3_1b`   | VLM      | `OpenGVLab/InternVL3-1B-hf`                   | Native `transformers` support (~1.1B params)                                            |
+| `got_ocr2`       | VLM      | `stepfun-ai/GOT-OCR-2.0-hf`                   | Plain-text OCR mode (`format=False`) by default                                         |
+| `doctr`          | OCR      | `docTR` (`db_resnet50` + `crnn_vgg16_bn`) | PyTorch two-stage document OCR                                                            |
+| `easyocr`        | OCR      | `EasyOCR` (`CRAFT` + `CRNN`)              | PyTorch two-stage OCR                                                                     |
+| `paddleocr`      | OCR      | `PaddleOCR` (`PP-OCRv5` / `PP-OCRv4`)     | Run in an isolated virtualenv to avoid dependency conflicts                               |
 
 ---
 
@@ -119,6 +119,8 @@ python scripts/run_all.py --models internvl3_1b
 python scripts/run_all.py --models got_ocr2
 python scripts/run_all.py --models qwen25_vl_3b
 
+python scripts/run_all.py --models qwen25_vl_3b --batch-override qwen25_vl_3b=64
+
 # Optional: override batch sizes on the fly
 python scripts/run_all.py --batch-override internvl3_1b=32 got_ocr2=32 qwen25_vl_3b=24
 ```
@@ -174,6 +176,7 @@ python scripts/run_eval.py --model paddleocr --batch-size 8 --reco-batch-size 32
 ### 6. Save Outputs
 
 Before closing the session, download these lightweight files to your local machine:
+
 - `results/dataset_stats.json` and `results/dataset_by_*.csv`
 - `results/*.zip` (contains `per_image_results.csv`, `summary_by_*.csv`, and `run_config.json` for each model)
 
